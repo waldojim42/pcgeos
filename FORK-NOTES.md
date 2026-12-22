@@ -98,3 +98,35 @@ Nothing in stages 1 to 3 changes that. It needs its own project.
   hardware is unmeasured (stack use is also unmeasured; the GEOS thread that runs TLS needs
   a generous stack, several KB, because SHA-512 and the handshake keep arrays on the stack).
   Next: the TCP/IP driver secure-socket option and the SSL_* shims (stage 1 integration).
+- 2026-12-22: Stage 1, GEOS integration. `Library/SSL` is now the TLS 1.3 client (the 166-file
+  SSLeay 0.9.0b tree and its basebox host-service path are gone). It is a replacement `ssl.lib`
+  that the HTTP driver loads on demand and talks to over the Socket library, with the same
+  `SSL_*` calls; it is not an option inside the assembly TCP/IP driver. `sslglue.c` holds the
+  shims; one worker thread does the TLS work. Roots file `SSLROOTS.DAT` is installed to PRIVDATA.
+  Found and fixed along the way (all matter for any code added to GEOS libraries):
+  * GEOS does not relocate pointers stored in initialised data. A static table of pointers
+    (the ECDSA curve table) was wrong at run time and made every ECDSA check fail. Fill such
+    tables in by code. Function pointers into movable code resources cannot be called either:
+    the platform hooks are plain functions the library resolves at link time.
+  * Thread entry points need `__loadds`; an exported function used as an entry without it
+    faulted (KR-05). A library's DETACH must not wait on a worker thread (KR-35).
+  * Conventional memory is the limit: TLS buffers are allocated per record and given back.
+  Tested in qemu (MS-DOS 6.22, EMM386, packet driver, 32 MB):
+  * local OpenSSL server with a test CA: full handshake, certificate chain checked against the
+    roots file, page rendered in WebMagick with the padlock closed;
+  * live example.com with the real Mozilla roots: handshake completes (certificate chain
+    verified); the server's reply reaches the client. Rendering of the live page was NOT
+    confirmed: the test VM is slow and GEOS in it restarts after about 30-40 s, with plain
+    HTTP too.
+  Known problem: handshake time. In the VM the certificate checks took 6-12 s (ECDSA P-256 about
+  2 s each, P-384 longer, X25519 up to 2 s; very variable between runs). Some servers reset a
+  connection that stays silent that long. Real timing on the 86Box machine is unknown.
+  Ideas if it is slow there: faster scalar multiplication (precomputed tables, 32-bit limbs
+  where the CPU allows), verify only the leaf proof plus the first chain link when the root
+  is already known, check intermediates lazily.
+  Still to do: remove the basebox-only `fs = hostfs.geo` / `hostif.geo` lines from the shipped
+  NET.INI template; measure worker stack use (the probe in the first version was wrong: the stack
+  is 8 KB, with about 1 KB used by the crypto in a stand-alone test); revocation, name
+  constraints and AIA fetching are not implemented.
+  To get the debug log: add `-DSSL_TRACE` to CCOMFLAGS in `Library/SSL/local.mk`; it writes
+  SSLLOG.TXT in the private data directory. The release build has it off.

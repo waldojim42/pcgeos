@@ -1461,9 +1461,10 @@ static void * _pascal LoadProgressCallbackSnapshot(LoadProgressData *loadProgres
 }
 #endif
 
-/* we'll try twice with SSL2/SSL3/TLS1, then twice with SSL2 */
-#define NUM_SSL_ALL_RETRIES 2
-#define NUM_SSL_S2_RETRIES 2
+/* the SSL library speaks TLS 1.3 only: a failed handshake (bad certificate,
+   server without TLS 1.3) will fail the same way again, so there are no retries */
+#define NUM_SSL_ALL_RETRIES 0
+#define NUM_SSL_S2_RETRIES 0
 
 word HTTPGet(HTTPConnectionHandle conn)
 {
@@ -1494,6 +1495,7 @@ word HTTPGet(HTTPConnectionHandle conn)
     UnresolvedTCPAddress hostname;
 #ifdef SSL_ENABLE
     int       sslRetries = NUM_SSL_ALL_RETRIES + NUM_SSL_S2_RETRIES;
+    const char *sslWhy = NULL;      /* why the server's certificate was refused */
 #endif
 #ifdef PERSISTANT_CONNECTIONS
     Boolean newSocket = TRUE;
@@ -1739,14 +1741,6 @@ word HTTPGet(HTTPConnectionHandle conn)
                 doClose = FALSE;
                 handle_error(URL_RET_MESSAGE);
             }
-	    if (sslRetries <= NUM_SSL_S2_RETRIES &&
-		(SSL_set_ssl_method(p_conn->ssl, SSLv2_client_method()) == 0)) {
-                SocketMyClose(p_conn);  /* does SSL_free */
-                sprintf(p_conn->errBuf, _TEXT("SSL"));
-                p_conn->msg = @MsgConnectErr;
-                doClose = FALSE;
-                handle_error(URL_RET_MESSAGE);
-	    }
             if (!SSL_set_fd(p_conn->ssl, p_conn->sock)) {
                 SocketMyClose(p_conn);  /* does SSL_free */
                 sprintf(p_conn->errBuf, _TEXT("SSL"));
@@ -1847,6 +1841,7 @@ word HTTPGet(HTTPConnectionHandle conn)
 #endif
 
             if (err == SE_NORMAL && SSL_connect(sslP) <= 0) {
+                sslWhy = SSL_get_cert_failure(sslP);   /* before the SSL is freed */
                 err = SE_CONNECTION_ERROR;
             }
 	    p_conn = ConnectionLock(conn);
@@ -1864,6 +1859,11 @@ word HTTPGet(HTTPConnectionHandle conn)
                 SocketMyClose(sock);
 /*        p_conn = ConnectionLock(conn) ; */
             p_conn->sock = NullHandle ;
+#endif
+#if defined(SSL_ENABLE) && !defined(DO_DBCS)
+            if (sslWhy)
+                sprintf(p_conn->errBuf, _TEXT("%s"), sslWhy);
+            else
 #endif
             sprintf(p_conn->errBuf, _TEXT("%d"), err);
             p_conn->msg = @MsgConnectErr;

@@ -9,9 +9,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../tlscrypt.h"
-#include "../rsa.h"
-#include "../ecdsa.h"
+#include "../../SSL/tlscrypt.h"
+#include "../../SSL/rsa.h"
+#include "../../SSL/ecdsa.h"
 
 void *TlsAlloc(uint32_t n) { return malloc(n); }
 void TlsFree(void *p) { free(p); }

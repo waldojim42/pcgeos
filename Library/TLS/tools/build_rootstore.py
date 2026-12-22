@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build roots/ROOTS.DAT from Mozilla's CA list (curl.se/ca/cacert.pem).
+"""Build roots/SSLROOTS.DAT from Mozilla's CA list (curl.se/ca/cacert.pem).
 
-Usage: python3 -I tools/build_rootstore.py roots/cacert.pem roots/ROOTS.DAT roots/ROOTS.TXT
+Usage: python3 -I tools/build_rootstore.py roots/cacert.pem roots/SSLROOTS.DAT roots/ROOTS.TXT
 
 Only what the TLS client needs is kept per root: the subject name (to match a
 server chain's issuer) and the SubjectPublicKeyInfo (to check the signature).

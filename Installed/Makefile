@@ -1476,7 +1476,7 @@ mapheap :	Installed/Library/MapHeap
 Installed/Library/MapHeap:			kernel MAKELIB
 
 ssl	: 	Installed/Library/SSL
-Installed/Library/SSL:				ansic socket mapheap hostif MAKELIB
+Installed/Library/SSL:				ansic socket MAKELIB
 
 # product-specific dependency on fjpeg
 impgraph	: Installed/Library/Breadbox/ImpGraph

@@ -7,10 +7,10 @@
 #include <string.h>
 #include <time.h>
 #include <stdlib.h>
-#include "../tlscrypt.h"
-#include "../rsa.h"
-#include "../ecdsa.h"
-#include "../x509.h"
+#include "../../SSL/tlscrypt.h"
+#include "../../SSL/rsa.h"
+#include "../../SSL/ecdsa.h"
+#include "../../SSL/x509.h"
 #include "selftest_vectors.h"
 
 void *TlsAlloc(uint32_t n) { return malloc((size_t)n); }
@@ -38,6 +38,27 @@ static void Check(const char *name, const uint8_t *got, const char *wantHex, int
     else { printf("FAIL %s\n", name); fails++; }
 }
 
+#ifdef __DOS__
+/* how deep did the stack go?  (16-bit DOS only) */
+static unsigned char far *stkTop;
+static void StackPaint(void)
+{
+    unsigned char probe;
+    unsigned off;
+    unsigned i;
+
+    stkTop = (unsigned char far *)&probe;
+    off = (unsigned)(unsigned long)stkTop;
+    for (i = 100; i < 14000 && i < off - 64; i++) stkTop[-(long)i] = 0xA5;
+}
+static unsigned StackUsed(void)
+{
+    unsigned i;
+    for (i = 13999; i >= 100; i--) if (stkTop[-(long)i] != 0xA5) break;
+    return i;
+}
+#endif
+
 int main(void)
 {
     uint8_t out[160], k[32], nonce[12], p[32], q[32], sh1[32], sh2[32];
@@ -47,6 +68,9 @@ int main(void)
     clock_t t0, t1;
     uint16_t i;
 
+#ifdef __DOS__
+    StackPaint();
+#endif
     Sha256Hash((const uint8_t *)"abc", 3, out);
     Check("sha256 abc", out, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", 32);
     Sha256Hash((const uint8_t *)"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq", 56, out);
@@ -139,6 +163,9 @@ int main(void)
         Report("x509 host mismatch", !X509MatchHost(&leaf, "other.example") && !X509MatchHost(&leaf, "wild.example"));
         Report("x509 root is a CA", root.isCa && root.hasBasic && !leaf.isCa);
     }
+#ifdef __DOS__
+    printf("deepest stack use below main: %u bytes\n", StackUsed());
+#endif
     printf(fails ? "SELFTEST FAILED: %d\n" : "SELFTEST ALL OK\n", fails);
     return fails != 0;
 }

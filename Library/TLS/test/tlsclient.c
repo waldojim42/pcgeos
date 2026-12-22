@@ -11,15 +11,15 @@
 #include <netdb.h>
 #include <sys/socket.h>
 #include <time.h>
-#include "../tls13.h"
-#include "../certcheck.h"
+#include "../../SSL/tls13.h"
+#include "../../SSL/certcheck.h"
 
 void *TlsAlloc(uint32_t n) { return malloc(n); }
 void TlsFree(void *p) { free(p); }
 void TlsRandom(uint8_t *b, uint32_t n) { arc4random_buf(b, n); }
 uint32_t TlsNow(void) { return (uint32_t)time(NULL); }
 
-static int Send(void *u, const uint8_t *d, uint32_t n)
+int TlsNetSend(void *u, const uint8_t *d, uint32_t n)
 {
     int fd = *(int *)u;
     while (n) {
@@ -30,10 +30,17 @@ static int Send(void *u, const uint8_t *d, uint32_t n)
     return 1;
 }
 
-static int32_t Recv(void *u, uint8_t *b, uint32_t max)
+int32_t TlsNetRecv(void *u, uint8_t *b, uint32_t max, int idleOk)
 {
     ssize_t r = read(*(int *)u, b, max);
     return r < 0 ? -1 : (int32_t)r;
+}
+
+/* the host test rig keeps its roots in memory */
+int CertRootLookup(void *user, const uint8_t *subject, uint16_t subjectLen,
+                   uint16_t nth, uint8_t *spki, uint16_t spkiCap)
+{
+    return RootStoreMemLookup(user, subject, subjectLen, nth, spki, spkiCap);
 }
 
 int main(int argc, char **argv)
@@ -45,14 +52,13 @@ int main(int argc, char **argv)
     RootStoreMem roots;
     CertCtx cc;
     uint8_t flags = 0;
-    TlsIo io;
     Tls *t;
     char req[600];
     uint8_t buf[4096];
     int32_t n;
     long total = 0;
 
-    if (argc < 3) { fprintf(stderr, "usage: tlsclient HOST PORT [PATH] [-k] [-r ROOTS.DAT] [-n SERVERNAME]\n"); return 2; }
+    if (argc < 3) { fprintf(stderr, "usage: tlsclient HOST PORT [PATH] [-k] [-r SSLROOTS.DAT] [-n SERVERNAME]\n"); return 2; }
     for (i = 3; i < argc; i++) {
         if (!strcmp(argv[i], "-k")) flags |= TLS_FLAG_INSECURE;
         else if (!strcmp(argv[i], "-r") && i + 1 < argc) rootsFile = argv[++i];
@@ -65,8 +71,7 @@ int main(int argc, char **argv)
     fd = socket(ai->ai_family, SOCK_STREAM, 0);
     if (connect(fd, ai->ai_addr, ai->ai_addrlen)) { perror("connect"); return 1; }
 
-    io.send = Send; io.recv = Recv; io.user = &fd;
-    t = TlsNew(&io, name ? name : argv[1], flags);
+    t = TlsNew(&fd, name ? name : argv[1], flags);
     if (rootsFile) {
         FILE *f = fopen(rootsFile, "rb");
         if (!f) { perror(rootsFile); return 1; }
@@ -74,8 +79,8 @@ int main(int argc, char **argv)
         roots.data = rootsBuf;
         fclose(f);
         memset(&cc, 0, sizeof(cc));
-        cc.lookup = RootStoreMemLookup; cc.lookupUser = &roots;
-        TlsSetCertCheck(t, TlsCertCheckChain, &cc);
+        cc.lookupUser = &roots;
+        TlsSetCertCtx(t, &cc);
     }
     rc = TlsHandshake(t);
     if (rc != TLS_OK) {

@@ -54,6 +54,9 @@ DIR (ENVAR(layoutCoreRoot)) {
 
 		Appl/Launcher/launcher{ec}.geo GFS LOCALPC
 
+		# the trusted root certificates (from Mozilla) the SSL library checks servers against
+		Library/TLS/roots/SSLROOTS.DAT GFS LOCALPC
+
 		DIR (shared) {
 			# shared token db seed intentionally remains read-only
 			Tools/build/product/bbxensem/Images/{dbcs}/TOKEN_DA.000 GFS LOCALPC

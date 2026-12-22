@@ -87,4 +87,12 @@ int _pascal _export SSL_set_ssl_method(SSL *s, SSL_METHOD *meth);
 
 int _pascal _export  SSL_set_tlsext_host_name(SSL *ssl, char *name);
 
+/*
+ * After SSL_connect fails: a short English reason when the server's
+ * certificate was refused (for example "the certificate has expired"), else
+ * NULL.  The name must be set with SSL_set_tlsext_host_name before
+ * SSL_connect: it is the name the certificate is checked against.
+ */
+const char * _pascal _export SSL_get_cert_failure(SSL *ssl);
+
 #endif /* _SSL_H_ */

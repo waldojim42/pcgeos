@@ -32,11 +32,6 @@ entry SSLLIBRARYENTRY
 library geos
 library ansic
 library socket
-library hostif
-
-ifdef COMPILE_OPTION_MAP_HEAP
-#library mapheap
-endif
 
 #
 # Desktop-related things
@@ -45,15 +40,13 @@ longname        "SSL Library"
 tokenchars      "SSL "
 tokenid         0
 
-usernotes       "based on SSLeay 0.9.0b 29-Jun-1998"
+usernotes       "TLS 1.3 client with certificate checking (ChaCha20-Poly1305, X25519, RSA, ECDSA)"
 
 #
 # Code resources
 #
 nosort
-ifndef COMPILE_OPTION_HOST_SERVICE_ONLY
 resource FixedCallbacks		fixed read-only code shared
-endif
 
 #
 # exported routines
@@ -77,3 +70,5 @@ export SSL_SET_SSL_METHOD
 export SSL_GET_SSL_METHOD
 incminor
 export SSL_SET_TLSEXT_HOST_NAME
+incminor
+export SSL_GET_CERT_FAILURE
