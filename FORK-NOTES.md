@@ -1,0 +1,100 @@
+# Fork notes: WebMagick and networking work
+
+Plan and log for this fork (waldojim42/pcgeos). Newest entries last.
+Nothing here is verified by running it unless it says so.
+
+## Staged plan for WebMagick (agreed 2026-12-22)
+
+1. **TLS 1.3 (HTTPS).** A native client, not the emulator host call. See the design below.
+2. **Missing HTML 4.01 elements.** ABBR ACRONYM BDO CAPTION COL COLGROUP FIELDSET LABEL
+   LEGEND NOFRAMES OPTGROUP PARAM TBODY TFOOT THEAD. The tag table is
+   `Library/Breadbox/Html4Par/htmlsty.goh`.
+3. **Memory.** Find out why a simple page exhausts conventional memory. The suspicion is
+   that this is GEOS behaviour (how pages render against the display manager and video
+   driver), not WebMagick itself. This is not measured yet. Do it after stages 1 and 2.
+
+### Not addressed yet: CSS (future project)
+
+The parser only reads inline `style="..."` (`Html4Par/htmlpars/stylesh.goc`, `InterpretCSS`).
+There is no support for `<style>` blocks, external style sheets, selectors, float or position.
+Nothing in stages 1 to 3 changes that. It needs its own project.
+
+## Stage 1 design: TLS inside the TCP/IP stack
+
+### Where things stand
+- `Library/SSL` is SSLeay 0.9.0b (1998). `Library/SSL/local.mk` builds it with
+  `COMPILE_OPTION_HOST_SERVICE_ONLY`, so every `SSL_*` call is forwarded to the emulator
+  host through the host interface (`Library/HostIf`, port 38FFh). Without that host (86Box,
+  real hardware) HTTPS cannot work.
+- The HTTP driver (`Library/Breadbox/UrlDrv/Wmg3Http/WMG3HTTP.goc`) calls only these:
+  `SSL_CTX_new`, `SSL_new`, `SSL_set_ssl_method`, `SSL_set_fd`, `SSL_set_tlsext_host_name`,
+  `SSL_connect`, `SSL_read`, `SSL_write`, `SSL_shutdown`, `SSL_free`. It passes the GEOS
+  socket handle to `SSL_set_fd`.
+- Even the old software path was TLS 1.0 and RC4-MD5 only (DES, SHA and DH are compiled out).
+
+### Proposed shape
+- TLS lives in its own geode that the TCP/IP driver loads the first time a secure
+  connection is requested. Plain connections never pay for its memory.
+- The TCP/IP driver gets a per-connection secure mode, requested through the socket option
+  call (`DR_SOCKET_SET_OPTION`) with the server name. The driver then runs the handshake
+  and the record layer between TCP and the data it hands up, so a secure socket reads and
+  writes plaintext through the normal Socket library calls.
+- The `SSL_*` exports in `Library/SSL` become thin shims over that option, so
+  `WMG3HTTP.goc` needs no or very small changes. The emulator host path stays as an
+  option for basebox.
+
+### Scope
+- TLS 1.3 client only, with SNI. One cipher suite to start: TLS_CHACHA20_POLY1305_SHA256 with
+  x25519. The DOS 4 repo already has X25519, ChaCha20-Poly1305, SHA-256 and SHA-512 in
+  assembly (`dos4/SRC/CMD/SSH/SSHLIB.INC`); those were written from the RFCs and need
+  porting to GEOS code, not copying as is.
+- Still to write: HMAC, HKDF, the TLS 1.3 handshake and key schedule, record layer, X.509
+  parsing, RSA-PSS and ECDSA P-256 signature checks, and a CA list.
+- Certificate checking is part of the goal. Skipping it would give encryption without
+  knowing who is on the other end.
+
+## Log
+
+- 2026-12-22: Surveyed WebMagick. Findings and this plan recorded. CSS marked as not
+  addressed. No code changed for stages 1 to 3 yet.
+- 2026-12-22: Stage 1 started. `Library/TLS/` holds the portable crypto core: SHA-256, HMAC,
+  HKDF (+ TLS 1.3 Expand-Label), ChaCha20-Poly1305, X25519. 32-bit arithmetic only, no
+  allocation. Checked on the host against OpenSSL, Python and the RFC 5869/7748/8439 test
+  vectors with `Library/TLS/test/crypto_test.py` (build `tlstool` first, see its header).
+  Not yet compiled with Watcom for 16-bit DOS, and not yet run in GEOS.
+  Still to do for stage 1: TLS 1.3 handshake and record layer, X.509, RSA-PSS, ECDSA P-256,
+  SHA-384, CA list from Mozilla's bundle, the TCP/IP secure-socket option, SSL_* shims.
+- 2026-12-22: Stage 1, handshake. `Library/TLS/tls13.c` is a TLS 1.3 client (one suite,
+  TLS_CHACHA20_POLY1305_SHA256, x25519, SNI), with the transport, memory and random numbers
+  supplied by the caller (`tls13.h`). It completed handshakes and fetched pages from a local
+  OpenSSL server and from example.com, cloudflare.com, google.com, wikipedia.org and
+  github.com (host test client `test/tlsclient.c`, built by hand: see its header).
+  It FAILS closed: with no certificate hook set the handshake returns TLS_ERR_CERT, so
+  nothing is trusted yet. `TLS_FLAG_INSECURE` skips the check and is for protocol tests only.
+  Server Finished is verified; the certificate itself is NOT yet checked.
+  `test/selftest.c` (known-answer tests) passes on the host and as a 16-bit DOS program
+  (Open Watcom, small model, run on MS-DOS 6.22 in qemu). The handshake code itself was
+  only compiled for 16-bit DOS, not run there. Google ends responses without close_notify,
+  reported as TLS_ERR_EOF so the caller can decide if that is acceptable.
+  Next: certificate chain checking (X.509, RSA-PSS, ECDSA P-256, SHA-384, root list).
+- 2026-12-22: Stage 1, certificate validation. Added SHA-384/512, big numbers, RSA
+  (PKCS#1 v1.5 and PSS), ECDSA P-256/P-384, an X.509 parser, host name matching and the
+  chain checker (`certcheck.c`), plus a trusted-root file built from Mozilla's list as
+  published by curl.se (Mozilla data of 2026-12-03: 112 roots, 51 KB, `Library/TLS/roots/`).
+  The handshake now offers P-384 and SHA-384/512 signature schemes too.
+  Verified on the host: 17 real sites (RSA and ECDSA, many issuers) pass with checking on;
+  `test/pki_test.py` builds a test authority and confirms 8 good chains are accepted and 15
+  bad ones are refused for the right reason (wrong host, expired, not yet valid, missing
+  intermediate, self-signed, untrusted root, leaf used as CA, path length, wrong key usage,
+  wrong extended key usage, unknown critical extension, tampered signature, wildcard and
+  no-SAN rules). The primitives and the certificate parser pass known-answer tests as a
+  16-bit DOS program (Open Watcom large model, MS-DOS 6.22 in qemu).
+  Limits: no revocation checking; name constraints are refused, not enforced; roots'
+  own path-length limits are not enforced; certificate names compare as raw bytes;
+  P-521 and Ed25519 certificates are unsupported (one Mozilla root, e-Szigno 2023, is
+  left out for that reason). The server must still send a complete chain: there is no
+  fetching of missing intermediates.
+  Not done yet: the handshake itself has not run on DOS; no GEOS integration; speed on real
+  hardware is unmeasured (stack use is also unmeasured; the GEOS thread that runs TLS needs
+  a generous stack, several KB, because SHA-512 and the handshake keep arrays on the stack).
+  Next: the TCP/IP driver secure-socket option and the SSL_* shims (stage 1 integration).

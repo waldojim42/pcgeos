@@ -1,0 +1,119 @@
+Trusted root certificates for the TLS 1.3 client
+Source: https://curl.se/ca/cacert.pem  (Certificate data from Mozilla as of: Thu Dec  3 04:12:02 2026 GMT)
+Built by tools/build_rootstore.py. 112 roots kept, 1 left out, 51311 bytes.
+
+P-384    AC RAIZ FNMT-RCM SERVIDORES SEGUROS
+RSA-4096 ACCVRAIZ1
+RSA-4096 Actalis Authentication Root CA
+RSA-2048 Amazon Root CA 1
+RSA-4096 Amazon Root CA 2
+P-256    Amazon Root CA 3
+P-384    Amazon Root CA 4
+RSA-4096 ANF Secure Server Root CA
+P-384    Atos TrustedRoot Root CA ECC TLS 2021
+RSA-4096 Atos TrustedRoot Root CA RSA TLS 2021
+RSA-4096 Autoridad de Certificacion Firmaprofesional CIF A62634068
+RSA-4096 BJCA Global Root CA1
+P-384    BJCA Global Root CA2
+RSA-4096 CA Disig Root R2
+P-384    Certainly Root E1
+RSA-4096 Certainly Root R1
+RSA-4096 CERTSIGN SA
+P-384    Certum EC-384 CA
+RSA-2048 Certum Trusted Network CA
+RSA-4096 Certum Trusted Network CA 2
+RSA-4096 Certum Trusted Root CA
+RSA-4096 CFCA EV ROOT
+P-384    COMODO ECC Certification Authority
+RSA-4096 COMODO RSA Certification Authority
+P-384    D-TRUST BR Root CA 1 2020
+RSA-4096 D-TRUST BR Root CA 2 2023
+P-384    D-TRUST EV Root CA 1 2020
+RSA-4096 D-TRUST EV Root CA 2 2023
+RSA-2048 D-TRUST Root Class 3 CA 2 2009
+RSA-2048 D-TRUST Root Class 3 CA 2 EV 2009
+RSA-2048 DigiCert Assured ID Root G2
+P-384    DigiCert Assured ID Root G3
+RSA-2048 DigiCert Global Root G2
+P-384    DigiCert Global Root G3
+P-384    DigiCert TLS ECC P384 Root G5
+RSA-4096 DigiCert TLS RSA4096 Root G5
+RSA-4096 DigiCert Trusted Root G4
+P-256    e-Szigno Root CA 2017
+RSA-2048 emSign Root CA - G1
+RSA-4096 FNMT-RCM
+RSA-4096 GDCA TrustAUTH R5 ROOT
+RSA-2048 GlobalSign
+P-384    GlobalSign
+RSA-4096 GlobalSign
+P-256    GlobalSign
+P-384    GlobalSign Root E46
+RSA-4096 GlobalSign Root R46
+RSA-2048 Go Daddy Root Certificate Authority - G2
+RSA-4096 GTS Root R1
+P-384    GTS Root R3
+P-384    GTS Root R4
+P-384    HARICA TLS ECC Root CA 2021
+RSA-4096 HARICA TLS RSA Root CA 2021
+P-384    Hellenic Academic and Research Institutions ECC RootCA 2015
+RSA-4096 Hellenic Academic and Research Institutions RootCA 2015
+RSA-4096 HiPKI Root CA - G1
+RSA-4096 Hongkong Post Root CA 3
+RSA-4096 IdenTrust Commercial Root CA 1
+RSA-4096 IdenTrust Public Sector Root CA 1
+RSA-4096 ISRG Root X1
+P-384    ISRG Root X2
+RSA-4096 Izenpe.com
+RSA-2048 Microsec e-Szigno Root CA 2009
+P-384    Microsoft ECC Root Certificate Authority 2017
+RSA-4096 Microsoft RSA Root Certificate Authority 2017
+RSA-4096 NAVER Global Root Certification Authority
+RSA-2048 NetLock Arany (Class Gold) Főtanúsítvány
+P-384    OISTE Server Root ECC G1
+RSA-4096 OISTE Server Root RSA G1
+RSA-2048 OISTE WISeKey Global Root GB CA
+P-384    OISTE WISeKey Global Root GC CA
+RSA-4096 QuoVadis Root CA 2 G3
+P-384    SECOM TLS ECC Root CA 2024
+RSA-4096 SECOM TLS RSA Root CA 2024
+RSA-2048 SECOM Trust Systems CO.,LTD.
+P-384    Sectigo Public Server Authentication Root E46
+RSA-4096 Sectigo Public Server Authentication Root R46
+RSA-4096 SecureSign Root CA14
+P-384    SecureSign Root CA15
+P-384    Security Communication ECC RootCA1
+P-384    SSL.com EV Root Certification Authority ECC
+RSA-4096 SSL.com EV Root Certification Authority RSA R2
+P-384    SSL.com Root Certification Authority ECC
+RSA-4096 SSL.com Root Certification Authority RSA
+P-384    SSL.com TLS ECC Root CA 2022
+RSA-4096 SSL.com TLS RSA Root CA 2022
+RSA-2048 Starfield Root Certificate Authority - G2
+RSA-2048 Starfield Services Root Certificate Authority - G2
+RSA-4096 SwissSign RSA TLS Root CA 2022 - 1
+RSA-2048 SZAFIR ROOT CA2
+RSA-2048 T-TeleSec GlobalRoot Class 2
+RSA-2048 T-TeleSec GlobalRoot Class 3
+P-384    Telekom Security TLS ECC Root 2020
+RSA-4096 Telekom Security TLS RSA Root 2023
+P-384    Telia EC TLS Root CA v3
+RSA-4096 Telia Root CA v2
+RSA-4096 Telia RSA TLS Root CA v3
+RSA-4096 TrustAsia Global Root CA G3
+P-384    TrustAsia Global Root CA G4
+P-384    TrustAsia TLS ECC Root CA
+RSA-4096 TrustAsia TLS RSA Root CA
+RSA-2048 TUBITAK Kamu SM SSL Kok Sertifikasi - Surum 1
+RSA-4096 TunTrust Root CA
+RSA-4096 TWCA CYBER Root CA
+RSA-4096 TWCA Global Root CA
+RSA-2048 TWCA Root Certification Authority
+RSA-4096 UCA Extended Validation Root
+RSA-4096 UCA Global G2 Root
+P-384    USERTrust ECC Certification Authority
+RSA-4096 USERTrust RSA Certification Authority
+P-384    vTrus ECC Root CA
+RSA-4096 vTrus Root CA
+
+Left out:
+  e-Szigno TLS Root CA 2023 (unsupported key)
