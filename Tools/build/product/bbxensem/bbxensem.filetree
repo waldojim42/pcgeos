@@ -1389,7 +1389,7 @@ IF (fg) {
 		#
 		#
 		# The one file in the ensemble root that gets us started - convenience
-		# wrapper for gsetup.bat
+		# wrapper for gsetup.exe
 		#
 
 		TEMPLATE Tools/build/product/bbxensem/Template/SETUP.BAT
@@ -1415,10 +1415,10 @@ IF (fg) {
 
 				#
 				#
-				# scripts and helpers needed to install and activate the user writeable world
+				# the installer. It reads GSETUP.LST, written by buildbbx.pl, and copies the
+				# user writeable world and the boot files to the hard disk
 				#
 
-				Tools/build/product/bbxensem/gsetup/gsetup.bat LOCALPC
 				Tools/build/product/bbxensem/gsetup/gsetup.exe LOCALPC
 
 				#
@@ -1470,7 +1470,7 @@ IF (fg) {
 				#
 				#
 				# the initial user writeable world that gets copied to ENSEMBLE folder
-				# using gsetup.exe and gsetup.bat
+				# by gsetup.exe
 				#
 
 				DIR (setup) {
@@ -1737,7 +1737,7 @@ DIR (ENVAR(layoutCoreRoot)) {
 # Initial writable user world
 #
 # Classic builds place this directly under ENSEMBLE. GFS builds place it under
-# ENSEMBLE/FREEGEOS/version/setup/install, from where gsetup.bat copies it into
+# ENSEMBLE/FREEGEOS/version/setup/install, from where gsetup.exe copies it into
 # the writable ENSEMBLE tree.
 #
 ###############################################################################
