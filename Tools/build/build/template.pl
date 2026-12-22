@@ -152,6 +152,17 @@ sub ParseTemplateFileAndSend {
 	    s/\@S\@(.*)\@E\@/lc(&Dosify("$1"))/e;
 	}
 
+	# Handle FreeGEOS Ensemble (fg) vs. all other products. FGONLY(x) is
+	# kept only for fg, NOTFG(x) only for the other products.
+
+	if ( "$var{fg}" ) {
+	    s/FGONLY\(([^)]*)\)/$1/g;
+	    s/NOTFG\([^)]*\)//g;
+	} else {
+	    s/FGONLY\([^)]*\)//g;
+	    s/NOTFG\(([^)]*)\)/$1/g;
+	}
+
 	# Handle mono vs. color macros.
 	
 	if ( "$var{mono}" ) {

@@ -1,0 +1,346 @@
+/***********************************************************************
+ *
+ * PROJECT:      Preferences
+ * MODULE:       PrefNet
+ * FILE:         prefnet.goc
+ *
+ * DESCRIPTION:
+ *     Preferences module for the type of network connection: Packet
+ *     Ethernet (a DOS packet driver), dial-up (PPP) or the host TCP/IP
+ *     driver of an emulator. It writes the same [tcpip] keys that the
+ *     Dial-up & Configure application writes when a connection is
+ *     activated, and restarts GEOS, which has to load the drivers again.
+ *     The settings of a dial-up connection stay in Dial-up & Configure,
+ *     which this module can open.
+ *
+ ***********************************************************************/
+
+@include <stdapp.goh>
+@include <config.goh>
+@include <token.h>
+
+#include <initfile.h>
+#include <Ansi/string.h>
+#include <system.h>
+
+/* identifiers of the items in the list */
+#define PREF_NET_TYPE_PKT       0       /* Packet Ethernet */
+#define PREF_NET_TYPE_PPP       1       /* dial-up */
+#define PREF_NET_TYPE_HOST      2       /* host TCP/IP driver (emulator) */
+#define PREF_NET_TYPE_OTHER     3       /* anything else, such as ODI */
+
+#define PREF_NET_BUFFER_SIZE    48
+
+@class PrefNetDialogClass, PrefDialogClass;
+    @message (GEN_TRIGGER_ACTION) MSG_PREF_NET_APPLY;
+    @message (GEN_TRIGGER_ACTION) MSG_PREF_NET_OPEN_DIALUP;
+    @message void MSG_PREF_NET_SHOW_CURRENT_TYPE();
+@endc
+
+@classdecl PrefNetDialogClass;
+
+optr _pascal PrefGetOptrBox(void);
+void _pascal PrefGetModuleInfo(PrefModuleInfo *info);
+
+static const char prefNetCategory[]     = "tcpip";
+static const char prefNetKeyDriver[]    = "driver";
+static const char prefNetKeyLink[]      = "link";
+static const char prefNetKeyDomain[]    = "linkDomain";
+static const char prefNetKeyPermName[]  = "linkPermName";
+
+static const char prefNetTextPacket[]   = "Packet Ethernet";
+static const char prefNetTextDialup[]   = "Dial-up (PPP)";
+static const char prefNetTextHost[]     = "Host TCP/IP (emulator)";
+static const char prefNetTextOther[]    = "Another type, set in Dial-up & Configure";
+
+static const char prefNetTextSame[] =
+    "This is already the connection type. No restart is needed.";
+static const char prefNetTextChosen[] =
+    "The type of network connection has changed. A restart is needed to continue.";
+static const char prefNetTextChosenPPP[] =
+    "The type of network connection has changed to dial-up (PPP). A restart "
+    "is needed to continue.\r\rAfter the restart, open Dial-up Settings and "
+    "connect to your Internet service provider.";
+static const char prefNetTextNoDialup[] =
+    "Dial-up & Configure could not be opened.";
+
+/* The Dial-up & Configure application: token IDIA, manufacturer 0. */
+static GeodeToken prefNetDialupToken = { { 'I', 'D', 'I', 'A' }, 0 };
+
+@start MONIKERRESOURCE, data;
+
+@include "Art/PrefNetIcon.goh"
+
+@visMoniker PrefNetTextMoniker = "Network";
+
+@visMoniker PrefNetMonikerList = list {
+    @PrefNetIconMoniker,
+    @PrefNetTextMoniker
+};
+
+@end MONIKERRESOURCE;
+
+@start BASEINTERFACE, notDetachable;
+
+@object PrefNetDialogClass BaseBox = {
+    GI_visMoniker = "Network";
+    GI_states = @default & ~GS_USABLE;
+    GI_comp = @IntroText, @TypeGroup, @CurrentText, @ButtonRow;
+    GII_type = GIT_COMMAND;
+    GII_visibility = GIV_DIALOG;
+
+    HINT_ORIENT_CHILDREN_VERTICALLY;
+    HINT_CENTER_CHILDREN_HORIZONTALLY;
+    ATTR_GEN_INIT_FILE_CATEGORY = "prefnet";
+}
+
+@object GenTextClass IntroText = {
+    GTXI_text = "Choose how this computer connects to the network. Packet Ethernet needs a DOS packet driver that is loaded before GEOS starts.";
+    GI_attrs = @default | GA_READ_ONLY;
+    HINT_FIXED_SIZE = {
+        SST_AVG_CHAR_WIDTHS | 45,
+        0,
+        0
+    };
+}
+
+@object GenItemGroupClass TypeGroup = {
+    GI_visMoniker = "Connection type:";
+    GI_comp = @TypePacketItem, @TypeDialupItem, @TypeHostItem;
+    GIGI_selection = PREF_NET_TYPE_PKT;
+    GIGI_numSelections = 1;
+
+    HINT_ITEM_GROUP_MINIMIZE_SIZE;
+    HINT_PLACE_MONIKER_ABOVE;
+    HINT_CUSTOM_EXTRA_MARGINS = { 0, 4, 0, 4 };
+}
+
+@object GenItemClass TypePacketItem = {
+    GI_visMoniker = "Packet Ethernet";
+    GII_identifier = PREF_NET_TYPE_PKT;
+}
+
+@object GenItemClass TypeDialupItem = {
+    GI_visMoniker = "Dial-up (PPP)";
+    GII_identifier = PREF_NET_TYPE_PPP;
+}
+
+@object GenItemClass TypeHostItem = {
+    GI_visMoniker = "Host TCP/IP (emulator)";
+    GII_identifier = PREF_NET_TYPE_HOST;
+}
+
+@object GenGlyphClass CurrentText = {
+    GI_visMoniker = "Current setting:";
+}
+
+@object GenInteractionClass ButtonRow = {
+    GI_comp = @ApplyTrigger, @DialupTrigger, @DoneTrigger;
+
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+    HINT_CENTER_CHILDREN_HORIZONTALLY;
+    HINT_CUSTOM_EXTRA_MARGINS = { 0, 6, 0, 0 };
+}
+
+@object GenTriggerClass ApplyTrigger = {
+    GI_visMoniker = "Apply and Restart";
+    GTI_actionMsg = MSG_PREF_NET_APPLY;
+    GTI_destination = @BaseBox;
+}
+
+@object GenTriggerClass DialupTrigger = {
+    GI_visMoniker = "Dial-up Settings...";
+    GTI_actionMsg = MSG_PREF_NET_OPEN_DIALUP;
+    GTI_destination = @BaseBox;
+}
+
+@object GenTriggerClass DoneTrigger = {
+    GI_visMoniker = "Done";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    HINT_SEEK_REPLY_BAR;
+}
+
+@end BASEINTERFACE;
+
+@define Dup(obj) ConstructOptr(OptrToHandle(oself), OptrToChunk(obj))
+
+/*
+ * What the settings in GEOS.INI/NET.INI say the connection type is.
+ */
+static word
+PrefNetReadCurrentType(void)
+{
+    char driver[PREF_NET_BUFFER_SIZE];
+    char domain[PREF_NET_BUFFER_SIZE];
+    word size;
+
+    driver[0] = '\0';
+    domain[0] = '\0';
+    (void) InitFileReadStringBuffer(prefNetCategory, prefNetKeyDriver,
+                                    driver, PREF_NET_BUFFER_SIZE - 1, &size);
+    (void) InitFileReadStringBuffer(prefNetCategory, prefNetKeyDomain,
+                                    domain, PREF_NET_BUFFER_SIZE - 1, &size);
+
+    if (strstr(driver, "Host") != NULL) {
+        return PREF_NET_TYPE_HOST;
+    }
+    if (strcmp(domain, "EtherPKT") == 0) {
+        return PREF_NET_TYPE_PKT;
+    }
+    if ((domain[0] == '\0') || (strcmp(domain, "PPP") == 0)) {
+        return PREF_NET_TYPE_PPP;
+    }
+    return PREF_NET_TYPE_OTHER;
+}
+
+/*
+ * Write the [tcpip] keys for a connection type. These are the keys that
+ * Dial-up & Configure writes when it activates a connection.
+ */
+static void
+PrefNetWriteType(word type)
+{
+    const char *driver;
+    const char *link;
+
+    if (type == PREF_NET_TYPE_HOST) {
+        NEC(driver = "Host TCP/IP Driver";)
+        EC(driver = "EC Host TCP/IP Driver";)
+        InitFileWriteString(prefNetCategory, prefNetKeyDriver, driver);
+        InitFileDeleteEntry(prefNetCategory, prefNetKeyLink);
+        InitFileWriteString(prefNetCategory, prefNetKeyDomain, "Host");
+        InitFileDeleteEntry(prefNetCategory, prefNetKeyPermName);
+        return;
+    }
+
+    NEC(driver = "TCP/IP Driver";)
+    EC(driver = "EC TCP/IP Driver";)
+    InitFileWriteString(prefNetCategory, prefNetKeyDriver, driver);
+
+    if (type == PREF_NET_TYPE_PKT) {
+        NEC(link = "Packet Ethernet Driver";)
+        EC(link = "EC Packet Ethernet Driver";)
+        InitFileWriteString(prefNetCategory, prefNetKeyLink, link);
+        InitFileWriteString(prefNetCategory, prefNetKeyDomain, "EtherPKT");
+        InitFileDeleteEntry(prefNetCategory, prefNetKeyPermName);
+    } else {
+        NEC(link = "PPP Driver";)
+        EC(link = "EC PPP Driver";)
+        InitFileWriteString(prefNetCategory, prefNetKeyLink, link);
+        InitFileWriteString(prefNetCategory, prefNetKeyDomain, "PPP");
+        InitFileWriteString(prefNetCategory, prefNetKeyPermName, "ppp");
+    }
+}
+
+optr _export _pascal PrefGetOptrBox(void)
+{
+    return (@BaseBox);
+}
+
+void _export _pascal PrefGetModuleInfo(PrefModuleInfo *modInfo)
+{
+    modInfo->PMI_requiredFeatures = PMF_USER;
+    modInfo->PMI_prohibitedFeatures = 0;
+    modInfo->PMI_minLevel = UIIL_INTRODUCTORY;
+    modInfo->PMI_maxLevel = UIIL_MAX_LEVEL;
+
+    modInfo->PMI_monikerList = @PrefNetMonikerList;
+    modInfo->PMI_monikerToken.GT_chars[0] = 'P';
+    modInfo->PMI_monikerToken.GT_chars[1] = 'N';
+    modInfo->PMI_monikerToken.GT_chars[2] = 'E';
+    modInfo->PMI_monikerToken.GT_chars[3] = 'T';
+    modInfo->PMI_monikerToken.GT_manufID = MANUFACTURER_ID_GEOWORKS;
+}
+
+/*
+ * Select the current type in the list and show it under the list.
+ */
+@method PrefNetDialogClass, MSG_PREF_NET_SHOW_CURRENT_TYPE
+{
+    word type;
+    const char *name;
+
+    type = PrefNetReadCurrentType();
+    switch (type) {
+        case PREF_NET_TYPE_PKT:
+            name = prefNetTextPacket;
+            break;
+        case PREF_NET_TYPE_HOST:
+            name = prefNetTextHost;
+            break;
+        case PREF_NET_TYPE_OTHER:
+            name = prefNetTextOther;
+            break;
+        default:
+            name = prefNetTextDialup;
+            break;
+    }
+
+    if (type == PREF_NET_TYPE_OTHER) {
+        @call @Dup(@TypeGroup)::MSG_GEN_ITEM_GROUP_SET_NONE_SELECTED(FALSE);
+    } else {
+        @call @Dup(@TypeGroup)::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(type, FALSE);
+    }
+    @call @Dup(@CurrentText)::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(name, VUM_NOW);
+}
+
+@method PrefNetDialogClass, MSG_GEN_INTERACTION_INITIATE
+{
+    @callsuper();
+    @call oself::MSG_PREF_NET_SHOW_CURRENT_TYPE();
+}
+
+/*
+ * Write the chosen type and restart GEOS, which loads the drivers again.
+ */
+@method PrefNetDialogClass, MSG_PREF_NET_APPLY
+{
+    word chosen;
+    const char *restartText;
+
+    chosen = @call @Dup(@TypeGroup)::MSG_GEN_ITEM_GROUP_GET_SELECTION();
+    if (chosen == GIGS_NONE) {
+        return;
+    }
+
+    if (chosen == PrefNetReadCurrentType()) {
+        @call @Dup(@CurrentText)::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(prefNetTextSame, VUM_NOW);
+        return;
+    }
+
+    PrefNetWriteType(chosen);
+
+    restartText = (chosen == PREF_NET_TYPE_PPP) ? prefNetTextChosenPPP : prefNetTextChosen;
+    UserStandardDialog(0, 0, 0, 0, (char *) restartText,
+        (CDT_WARNING << CDBF_DIALOG_TYPE_OFFSET) |
+        (GIT_NOTIFICATION << CDBF_INTERACTION_TYPE_OFFSET));
+
+    SysShutdown(SST_RESTART);
+}
+
+/*
+ * Open the Dial-up & Configure application, which holds the dial-up
+ * connections (phone numbers, accounts) and their settings.
+ */
+@method PrefNetDialogClass, MSG_PREF_NET_OPEN_DIALUP
+{
+    MemHandle launchBlock;
+    IACPConnection connection;
+    word serverCount;
+
+    launchBlock = IACPCreateDefaultLaunchBlock(MSG_GEN_PROCESS_OPEN_APPLICATION);
+    if (launchBlock != NullHandle) {
+        serverCount = 0;
+        /* IACPConnect consumes the launch block. */
+        connection = IACPConnect(&prefNetDialupToken,
+                                 IACPCF_FIRST_ONLY | IACPSM_USER_INTERACTIBLE,
+                                 launchBlock,
+                                 NullOptr,
+                                 &serverCount);
+        if (connection != IACP_NO_CONNECTION) {
+            IACPShutdown(connection, NullOptr);
+            return;
+        }
+    }
+    @call @Dup(@CurrentText)::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(prefNetTextNoDialup, VUM_NOW);
+}

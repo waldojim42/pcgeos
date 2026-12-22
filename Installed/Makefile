@@ -106,7 +106,7 @@ minimalLibrary	: kernel swap sound net ui isui motif spool text mailbox \
 prefLibs	: prefvid prefts preftd \
 		  prefsnd prefos prefmous preflo preflf prefkbd \
 		  prefintl prefcomp prefbg prefpntc preffont configui \
-		  prefappl
+		  prefappl prefnet
 
 # prefs not used preflvl prefuic prefui prefts prefspui prefsock preflink preflang
 
@@ -594,6 +594,10 @@ Installed/Library/Pref/Prefvid:		ui config MAKELIB
 
 prefappl : Installed/Library/Pref/PrefAppl
 Installed/Library/Pref/PrefAppl:	ui config ansic MAKELIB
+
+
+prefnet : Installed/Library/Pref/PrefNet
+Installed/Library/Pref/PrefNet:	ui config ansic MAKELIB
 
 
 prefpntc	: Installed/Library/Pref/PrefPntC

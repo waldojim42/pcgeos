@@ -452,6 +452,7 @@ DIR (ENVAR(layoutCoreRoot)) {
 		DIR (pref) {
 			IF (fg) {
 			Library/Pref/PrefAppl/prefappl{ec}.geo GFS LOCALPC
+			Library/Pref/PrefNet/prefnet{ec}.geo GFS LOCALPC
 			Library/Pref/Prefbg/prefbg{ec}.geo GFS LOCALPC
 			Library/Pref/Prefintl/prefintl{ec}.geo GFS LOCALPC
 			Library/Pref/Prefkbd/prefkbd{ec}.geo GFS LOCALPC
