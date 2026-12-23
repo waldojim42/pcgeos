@@ -576,12 +576,8 @@ REVISION HISTORY:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
 
 VidTestVESA	proc	near
-
-regs		local	PMRealModeRegister
-		uses	es, ds, di, si, bx, cx, dx
+		uses	bx
 		.enter
-
-		push	es
 
 if  NT_DRIVER
 	; Be lazy and only return true for the
@@ -592,193 +588,195 @@ if  NT_DRIVER
 		mov	bx, DP_PRESENT
 done:
 		mov	ax, bx
-
 else ; NT_DRIVER
-		; save away the mode number
-
-		mov	ss:[vesaMode], ax	; save it
-
-		call	VidGetVesaBuffer	; DOS buffer for the BIOS calls
-		LONG jc	noBuffer
-
-		; allocate fixed block to get vesa info
-
-		CheckHack <(size VESAInfoBlock) eq (size VESAModeInfo)>
-
-		mov	bx, size VESAInfoBlock
-		add	bx, 0x600
-		shr	bx, 4
-		mov	cx, ALLOC_FIXED
-		call	MemAlloc
-		push 	bx
-		;call SysAllocDOSBlock
-		; use extended BIOS function 0x4f - 0 to determine if this
-		; is a VESA compatible board, then check the table of 
-		; supported modes to determine if the 640x480x256-color mode
-		; is supported.
-
-
-		mov	es, ax
-		clr	di			; es:di -> VESAInfoBlock
-
-		mov	ah, VESA_BIOS_EXT 	; use VESA bios extensions
-		mov	al, VESA_GET_SVGA_INFO 	; basic info call
-
-		; init regs
-                mov     ss:[regs.PMRMR_edi], 0 
-                ;mov     ss:[regs.PMRMR_esi], 0 
-                ;mov     ss:[regs.PMRMR_ebp], 0 
-                ;mov     ss:[regs.PMRMR_reseverd], 0 
-                ;mov     ss:[regs.PMRMR_ebx], 0 
-                ;mov     ss:[regs.PMRMR_edx], 0 
-                ;mov     ss:[regs.PMRMR_ecx], 0 
-                mov     ss:[regs.PMRMR_eax], eax
-                mov     ss:[regs.PMRMR_flags], 0 
-		push	ss:[vesaBufSeg]		; our DOS buffer, not a fixed 2000h
-		pop	ss:[regs.PMRMR_es]
-                ;mov     ss:[regs.PMRMR_ds], 0 
-		;mov     ss:[regs.PMRMR_fs], 0 
-                ;mov     ss:[regs.PMRMR_gs], 0 
-                ;mov     ss:[regs.PMRMR_ip], 0 
-                ;mov     ss:[regs.PMRMR_cs], 0 
-		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE ; stack at end of buffer
-		push	ss:[vesaBufSeg]
-		pop	ss:[regs.PMRMR_ss]
-
-		; regs are passed in es:di
-		lea	di, ss:regs
-		mov	dx, ss
-		mov	es, dx
-
-		mov	cx, 0
-		mov	bh, 0
-		mov 	bl, 10h ; VIDEO_BIOS
-
-		call    SysRealInterrupt
-		;int	VIDEO_BIOS		; make bios call
-
-                mov     eax, ss:[regs.PMRMR_eax]
-
-		; if al = VESA_BIOS_EXT, then there is a VESA compatible board
-		; there...actually, we need to check for the VESA signature too
-
-		cmp	ax, VESA_BIOS_EXT ; is this a VESA board ?
-		jne	notPresent		; no, exit
-		
-	
-		; PASS:	ax - real-mode segment
-		;	cx - limit of segment in bytes		
-		mov	ax, ss:[vesaBufSel]		; buffer selector
-		
-		mov	es, ax
-		mov	di, 0
-
-
-		cmp	{word} es:[di].VIB_sig, 'VE' ; gimme a VE
-		jne	notPresent
-		cmp	{word} es:[di].VIB_sig[2], 'SA' ; gimme a SA
-		jne	notPresent
-
-		; OK, there is a VESA board out there.  Check the mode table
-		; for the correct mode.  
-
-		mov	ax, es:[di].VIB_modes.segment
-		mov	cx, 0xFFFF
-		call	SysMapRealSegment
-		
-		mov	di, es:[di].VIB_modes.offset
-		mov	es, ax
-
-		;les	di, es:[di].VIB_modes	; get pointer to mode info
-		mov	ax, ss:[vesaMode]	; mode to check for
-checkLoop:
-		cmp	es:[di], 0xffff		; at mode table terminator?
-		je	notPresent
-		scasw				; check this word
-		jne	checkLoop		;  nope, on to next mode
-
-		; OK, the mode is supported in the BIOS.  Now check to see if
-		; it is supported by the current card/monitor setup.  To do
-		; this, we need to call the GetModeInfo function.
-
-		;call	MemDerefES
-		;clr	di			; es:di -> VESAModeInfo
-		
-		mov	cx, ax			; cx = mode number
-		mov	ah, VESA_BIOS_EXT	; BIOS mode number
-		mov	al, VESA_GET_MODE_INFO	; get info about mode
-
-		; init regs
-                mov     ss:[regs.PMRMR_edi], 0 
-                ;mov     ss:[regs.PMRMR_esi], 0 
-                ;mov     ss:[regs.PMRMR_ebp], 0 
-                ;mov     ss:[regs.PMRMR_reseverd], 0 
-                ;mov     ss:[regs.PMRMR_ebx], 0 
-                ;mov     ss:[regs.PMRMR_edx], 0 
-                mov     ss:[regs.PMRMR_ecx], ecx 
-                mov     ss:[regs.PMRMR_eax], eax
-                mov     ss:[regs.PMRMR_flags], 0 
-		push	ss:[vesaBufSeg]		; our DOS buffer, not a fixed 2000h
-		pop	ss:[regs.PMRMR_es]
-                ;mov     ss:[regs.PMRMR_ds], 0 
-		;mov     ss:[regs.PMRMR_fs], 0 
-                ;mov     ss:[regs.PMRMR_gs], 0 
-                ;mov     ss:[regs.PMRMR_ip], 0 
-                ;mov     ss:[regs.PMRMR_cs], 0 
-		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE ; stack at end of buffer
-		push	ss:[vesaBufSeg]
-		pop	ss:[regs.PMRMR_ss]
-
-		push	es
-		
-		; regs are passed in es:di
-		lea	di, ss:regs
-		mov	dx, ss
-		mov	es, dx
-
-		mov	cx, 0
-		mov	bh, 0
-		mov 	bl, 10h ; VIDEO_BIOS
-
-		call    SysRealInterrupt
-		;int	VIDEO_BIOS		; get mode info
-		
-		pop 	es
-		mov	es, ss:[vesaBufSel]	; mode info is in our buffer
-		clr	di
-
-		; now see if the current hardware is cool.
-
-		test	es:[di].VMI_modeAttr, mask VMA_SUPPORTED
-		jz	notPresent
-
-		; passed the acid test.  Use it.
-
-		mov	ax, DP_PRESENT		; yep, it's there
+	;
+	; ax is a device index (a VD_VESA_* value), not a VESA mode number.
+	; Ask the BIOS whether it has a 16-bit graphics mode of that size.
+	;
+		call	VidFindVesaMode
+		mov	ax, DP_PRESENT
+		jnc	done
+		mov	ax, DP_NOT_PRESENT
 done:
-		; free allocated memory block.  bx was clobbered by the
-		; SysRealInterrupt calls (bh/bl = flags/interrupt), so get the
-		; handle back from the stack.  (The protected mode branch
-		; pushed it after MemAlloc but never popped it, so MemFree was
-		; called with bx = 10h: fatal error KR-09, illegal handle.)
-		pop	bx
-		call	MemFree		; bx is handle to block to free
-endif  ; not NT_DRIVER
-realDone:
-		pop	es
-donedone:
+endif ; NT_DRIVER
 		.leave
 		ret
-
-notPresent::
-		mov	ax, DP_NOT_PRESENT	; 
-		jmp	done
-noBuffer:
-		mov	ax, DP_NOT_PRESENT
-		jmp	realDone
 VidTestVESA	endp
 
 
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		VidFindVesaMode
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Find the VESA BIOS mode number for a device
+
+CALLED BY:	VidTestVESA, VidSetVESA
+
+PASS:		ax	- device index (a VD_VESA_* value)
+RETURN:		carry clear if found:
+		    ax	- VESA mode number (also stored in vesaMode)
+		carry set if the BIOS has no such mode (or no VESA BIOS)
+
+DESTROYED:	nothing (besides ax and the flags)
+
+PSEUDO CODE/STRATEGY:
+		The VD_VESA_* devices are named for a resolution at 16 bits per
+		pixel, not for a VESA mode number: the numbers of everything
+		beyond the standard modes differ from BIOS to BIOS.  So look up
+		the width and height of the device (vesaWidth/vesaHeight), ask
+		the BIOS for its list of modes, and take the first graphics mode
+		with that size, 16 bits per pixel and a bank-switched window.
+
+KNOWN BUGS/SIDE EFFECTS/IDEAS:
+		The BIOS puts the mode list inside the information block in our
+		DOS buffer, so the mode information of each mode is fetched to
+		a separate area behind the block (the list must stay intact).
+		The driver's variables are addressed through fs here, not ss:
+		the test is made on the caller's stack, which is not our dgroup.
+
+REVISION HISTORY:
+		Name	Date		Description
+		----	----		-----------
+		fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+if not NT_DRIVER
+VidFindVesaMode	proc	near
+		uses	bx, cx, dx, si, di, ds, es
+regs		local	PMRealModeRegister
+wantW		local	word
+wantH		local	word
+		.enter
+
+		mov	bx, ax			; bx = word offset into the tables
+		mov	ax, cs:vesaWidth[bx]
+		mov	ss:[wantW], ax
+		mov	ax, cs:vesaHeight[bx]
+		mov	ss:[wantH], ax
+
+		call	VidGetVesaBuffer	; DOS buffer for the BIOS calls
+		LONG jc	notFound
+
+	;
+	; VESA function 0: general information, including the mode list.
+	;
+		mov	ah, VESA_BIOS_EXT
+		mov	al, VESA_GET_SVGA_INFO
+		mov	ss:[regs.PMRMR_edi], 0
+		mov	ss:[regs.PMRMR_eax], eax
+		mov	ss:[regs.PMRMR_flags], 0
+		mov	ax, fs:[vesaBufSeg]
+		mov	ss:[regs.PMRMR_es], ax
+		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE
+		mov	ss:[regs.PMRMR_ss], ax
+		lea	di, ss:regs
+		mov	dx, ss
+		mov	es, dx
+		mov	cx, 0
+		mov	bh, 0
+		mov	bl, 10h			; VIDEO_BIOS
+		call	SysRealInterrupt
+		cmp	{word} ss:[regs.PMRMR_eax], VESA_BIOS_EXT
+		LONG jne	notFound
+
+		mov	es, fs:[vesaBufSel]	; the information block
+		clr	di
+		cmp	{word} es:[di].VIB_sig, 'VE'
+		LONG jne	notFound
+		cmp	{word} es:[di].VIB_sig[2], 'SA'
+		LONG jne	notFound
+
+	;
+	; Where is the list of modes?  Most BIOSes (VBE 2 and later) put it in
+	; the information block itself, which we can read through our own
+	; buffer selector.  Otherwise it's in the BIOS ROM: map that.
+	;
+		mov	ax, es:[di].VIB_modes.segment
+		mov	di, es:[di].VIB_modes.offset
+		cmp	ax, fs:[vesaBufSeg]
+		je	haveList		; es is our buffer selector
+		mov	cx, 0xFFFF
+		call	SysMapRealSegment	; ax = selector for the list
+		mov	es, ax
+haveList:
+						; es:di -> list of mode numbers
+
+modeLoop:
+		mov	ax, es:[di]
+		cmp	ax, VESA_MODE_NONE	; end of the list?
+		LONG je	notFound
+		inc	di
+		inc	di
+		push	es, di			; our place in the list
+		mov	fs:[vesaMode], ax	; the answer if this one fits
+
+	;
+	; VESA function 1: information about this mode.
+	;
+		mov	cx, ax			; cx = mode number
+		mov	ah, VESA_BIOS_EXT
+		mov	al, VESA_GET_MODE_INFO
+		mov	ss:[regs.PMRMR_edi], size VESAInfoBlock	; past the mode list
+		mov	ss:[regs.PMRMR_ecx], ecx
+		mov	ss:[regs.PMRMR_eax], eax
+		mov	ss:[regs.PMRMR_flags], 0
+		mov	ax, fs:[vesaBufSeg]
+		mov	ss:[regs.PMRMR_es], ax
+		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE
+		mov	ss:[regs.PMRMR_ss], ax
+		lea	di, ss:regs
+		mov	dx, ss
+		mov	es, dx
+		mov	cx, 0
+		mov	bh, 0
+		mov	bl, 10h			; VIDEO_BIOS
+		call	SysRealInterrupt
+		cmp	{word} ss:[regs.PMRMR_eax], VESA_BIOS_EXT
+		jne	nextMode
+
+		mov	es, fs:[vesaBufSel]	; the mode information
+		mov	di, size VESAInfoBlock
+		mov	ax, {word} es:[di].VMI_modeAttr
+		and	ax, mask VMA_SUPPORTED or mask VMA_GRAPHICS
+		cmp	ax, mask VMA_SUPPORTED or mask VMA_GRAPHICS
+		jne	nextMode
+		cmp	es:[di].VMI_bitsPerPixel, 16
+		jne	nextMode
+		mov	ax, ss:[wantW]
+		cmp	es:[di].VMI_Xres, ax
+		jne	nextMode
+		mov	ax, ss:[wantH]
+		cmp	es:[di].VMI_Yres, ax
+		jne	nextMode
+		cmp	es:[di].VMI_memModel, VMM_PACKED
+		je	modelOK
+		cmp	es:[di].VMI_memModel, 6	; direct color
+		jne	nextMode
+modelOK:
+		test	es:[di].VMI_winAAttr, mask VWA_SUPPORTED
+		jz	nextMode
+
+	;
+	; This is the one.
+	;
+		pop	es, di			; drop our place in the list
+		mov	ax, fs:[vesaMode]
+		clc
+		jmp	done
+
+nextMode:
+		pop	es, di
+		jmp	modeLoop
+
+notFound:
+		stc
+done:
+		.leave
+		ret
+VidFindVesaMode	endp
+endif ; not NT_DRIVER
+
 
 COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 		VidGetVesaBuffer
@@ -808,13 +806,13 @@ REVISION HISTORY:
 VidGetVesaBuffer	proc	near
 		uses	ax, bx, dx
 		.enter
-		tst	ss:[vesaBufSel]		; clears carry
+		tst	fs:[vesaBufSel]		; clears carry
 		jnz	done
 		mov	bx, VESA_BUF_SIZE / 16	; paragraphs
 		call	SysAllocDOSBlock	; ax <- segment, dx <- selector
 		jc	done
-		mov	ss:[vesaBufSeg], ax
-		mov	ss:[vesaBufSel], dx
+		mov	fs:[vesaBufSeg], ax
+		mov	fs:[vesaBufSel], dx
 done:
 		.leave
 		ret
@@ -922,7 +920,7 @@ if ALLOW_BIG_MOUSE_POINTER
 		mov	ss:[cursorSize], CUR_SIZE * 2
 		jmp	afterCursor
 defaultCursor:
-		cmp	ss:[vesaMode], VM_640x480_16
+		cmp	fs:[vesaMode], VM_640x480_16
 		jne	afterCursor
 		mov	ss:[cursorSize], CUR_SIZE * 2
 afterCursor:
@@ -931,6 +929,38 @@ endif ; ALLOW_BIG_MOUSE_POINTER
 		; just use the BIOS extension
 
 if not NT_DRIVER
+	;
+	; The device is a resolution, not a VESA mode number: find the mode.
+	; (fs = dgroup, set up by DriverStrategy)
+	;
+		mov	ax, fs:[DriverTable].VDI_device
+		call	VidFindVesaMode
+		LONG jc	noBuffer
+		mov	bx, ax			; bx = the VESA mode to set
+	;
+	; VESA function 2: switch to the mode (and clear the video memory).
+	; The protected mode branch lost this call when the host interface
+	; calls were replaced.
+	;
+		push	bx, es
+		mov	ah, VESA_BIOS_EXT
+		mov	al, VESA_SET_MODE
+		mov	ss:[regs.PMRMR_edi], 0
+		mov	ss:[regs.PMRMR_ebx], ebx
+		mov	ss:[regs.PMRMR_eax], eax
+		mov	ss:[regs.PMRMR_flags], 0
+		mov	ax, fs:[vesaBufSeg]
+		mov	ss:[regs.PMRMR_es], ax
+		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE
+		mov	ss:[regs.PMRMR_ss], ax
+		lea	di, ss:regs
+		mov	dx, ss
+		mov	es, dx
+		mov	cx, 0
+		mov	bh, 0
+		mov	bl, 10h			; VIDEO_BIOS
+		call	SysRealInterrupt
+		pop	bx, es
 		mov	ah, VESA_BIOS_EXT
 		mov	al, VESA_SET_MODE
 
@@ -955,7 +985,7 @@ commonSetup:
                 ;mov     ss:[regs.PMRMR_ecx], 0 
                 mov     ss:[regs.PMRMR_eax], eax
                 mov     ss:[regs.PMRMR_flags], 0 
-		push	ss:[vesaBufSeg]		; our DOS buffer, not a fixed 2000h
+		push	fs:[vesaBufSeg]		; our DOS buffer, not a fixed 2000h
 		pop	ss:[regs.PMRMR_es]
                 ;mov     ss:[regs.PMRMR_ds], 0 
 		;mov     ss:[regs.PMRMR_fs], 0 
@@ -963,7 +993,7 @@ commonSetup:
                 ;mov     ss:[regs.PMRMR_ip], 0 
                 ;mov     ss:[regs.PMRMR_cs], 0 
 		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE ; stack at end of buffer
-		push	ss:[vesaBufSeg]
+		push	fs:[vesaBufSeg]
 		pop	ss:[regs.PMRMR_ss]
 
 		; regs are passed in es:di
@@ -982,7 +1012,7 @@ commonSetup:
 
 		; PASS:	ax - real-mode segment
 		;	cx - limit of segment in bytes		
-		mov	ax, ss:[vesaBufSel]		; buffer selector
+		mov	ax, fs:[vesaBufSel]		; buffer selector
 		
 		; copy response over
 		mov	ds, ax
@@ -997,7 +1027,7 @@ commonSetup:
 		mov	ah, VESA_BIOS_EXT	; use VESA bios extensions
 		mov	al, VESA_GET_MODE_INFO	; get info about mode
 		;mov	cx, bx			; cx = mode number
-		;mov	cx, ss:[vesaMode] 	; mode number, clear memory
+		;mov	cx, fs:[vesaMode] 	; mode number, clear memory
 		pop	cx
 
 		; init regs
@@ -1010,7 +1040,7 @@ commonSetup:
                 mov     ss:[regs.PMRMR_ecx], ecx 
                 mov     ss:[regs.PMRMR_eax], eax
                 mov     ss:[regs.PMRMR_flags], 0 
-		push	ss:[vesaBufSeg]		; our DOS buffer, not a fixed 2000h
+		push	fs:[vesaBufSeg]		; our DOS buffer, not a fixed 2000h
 		pop	ss:[regs.PMRMR_es]
                 ;mov     ss:[regs.PMRMR_ds], 0 
 		;mov     ss:[regs.PMRMR_fs], 0 
@@ -1018,7 +1048,7 @@ commonSetup:
                 ;mov     ss:[regs.PMRMR_ip], 0 
                 ;mov     ss:[regs.PMRMR_cs], 0 
 		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE ; stack at end of buffer
-		push	ss:[vesaBufSeg]
+		push	fs:[vesaBufSeg]
 		pop	ss:[regs.PMRMR_ss]
 
 		; regs are passed in es:di
@@ -1039,7 +1069,7 @@ commonSetup:
 		; (CalcLastScanPtr). Keep the previous mode info instead.
 		cmp	{word} ss:[regs.PMRMR_eax], VESA_BIOS_EXT
 		LONG jne	badModeInfo
-		mov	ds, ss:[vesaBufSel]
+		mov	ds, fs:[vesaBufSel]
 		tst	ds:[VMI_scanSize]
 		LONG jz	badModeInfo
 		mov	si, 0
@@ -1082,7 +1112,7 @@ nextWin:
 
 
 winDone:
-		mov	bx, ss:[vesaMode] 	; mode number, clear memory
+		mov	bx, fs:[vesaMode] 	; mode number, clear memory
 
 
 else
@@ -1091,7 +1121,7 @@ else
 	;;  -- ron
 	;; NT_DRIVER
 		call	InitVideoDLL
-		cmp	ss:[vesaMode], VM_640x480_16
+		cmp	fs:[vesaMode], VM_640x480_16
 		jne	800$
 
 		mov	ss:[modeInfo].VMI_modeAttr, VESAModeAttr <0,1,1,0,0,1>
