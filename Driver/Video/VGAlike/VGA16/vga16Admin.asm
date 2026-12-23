@@ -756,7 +756,12 @@ checkLoop:
 
 		mov	ax, DP_PRESENT		; yep, it's there
 done:
-		; free allocated memory block
+		; free allocated memory block.  bx was clobbered by the
+		; SysRealInterrupt calls (bh/bl = flags/interrupt), so get the
+		; handle back from the stack.  (The protected mode branch
+		; pushed it after MemAlloc but never popped it, so MemFree was
+		; called with bx = 10h: fatal error KR-09, illegal handle.)
+		pop	bx
 		call	MemFree		; bx is handle to block to free
 endif  ; not NT_DRIVER
 realDone:
