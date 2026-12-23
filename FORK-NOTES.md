@@ -273,3 +273,26 @@ Also found: the old "v10/v11 hang at the splash on the DOS 4 disk" was FILES=20,
 normal build reaches the desktop on the DOS 4 build with FILES=40.
 
 Not yet tested: WebMagick in protected mode (the original conventional-memory crash), 86Box, hardware.
+
+## WebMagick / networking tests on the DOS 4 build (2026-12-23, qemu)
+
+Normal (real-mode) build v11, DOS 4 copy, FILES=40, official Crynwr NE2000.COM (`ne2000 0x60 3 0x300`,
+qemu `ne2k_isa`, port 300h IRQ 3) and GEOS's own TCP/IP on top (no ETHER.COM / IP.COM):
+* The packet driver loads, GEOS desktop comes up, WebMagick starts and loads its home page text.
+* Then "Conventional memory (below 640K) is full (KR-16)" while loading the page's images.
+  This is the reported WebMagick crash, reproduced on the baseline.
+
+Protected-mode build (pm-trial), same DOS 4 copy, NE2000.COM loaded: reaches the desktop 3 of 3.
+Not usable yet for WebMagick, because:
+1. Mouse input does not work in protected mode: Driver/Mouse/PS2/ps2.asm hands the BIOS
+   (INT 15h C2h/07h) a far pointer to its own handler.  In a DPMI client that is a selector, not a
+   real-mode address; a DPMI real-mode callback (0303h) is needed.  The pointer stays where it started.
+2. Drawing is very slow (a real-mode INT 10h/4F05h per 64 KB bank switch; see above).
+3. Intermittent hangs/resets/"FileRead" errors when more conventional memory is occupied
+   (ETHER.COM 17.5 KB, or a bare 17.5 KB TSR, fail most runs; NE2000.COM is fine).  Not caused by
+   ETHER's interrupt or vector, the card, traffic, DSKCACHE, or mouse input.  Cause not found.
+4. EtherPKT has not been looked at in protected mode (it calls INT 60h with PM pointers).
+
+Also fixed on master: the shipped NET.INI used the renamed basebox absolute mouse (no pointer
+on real hardware/86Box); it now uses ps2.geo.  The garbled splash text is protected-mode only
+(the normal build draws "ENSEMBLE" correctly).
