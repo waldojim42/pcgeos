@@ -198,3 +198,41 @@ in zeroed memory at 8654:713c, then spins on invalid opcode FF FF. The DOS file 
 Ideas: watchpoint on the SFT entry for handle 5 with qemu's gdbstub; check whether the loader's
 snapshot/restore (LoaderRestartSystem) or the real-mode transfer-buffer size (loader assumes
 DPMI_BUFFER_SIZE 32684, HDPMI16's resident block is about 10 KB) writes past its buffer.
+
+## Protected-mode branch reaches the desktop on MS-DOS 6.22 (2026-12-23)
+
+Status of `pm-trial` (upstream 665-protected-mode-2026 merged into our basebox-free fork):
+GEOS boots to the desktop (wallpaper, icons, taskbar, mouse) in qemu on stock MS-DOS 6.22
+with HIMEM + HDPMI16 (no EMM386), 800x600 64K colour, PS/2 mouse.  Not yet tried on real
+hardware, on 86Box, or on our DOS 4.
+
+Bugs found and fixed on the way (all in upstream's branch, none were basebox-specific
+apart from the first):
+1. DOSBox opcode probe (FE 38) -> invalid opcode under HDPMI16 (removed with the basebox code).
+2. VidTestVESA: missing `pop bx` before MemFree -> KR-09.
+3. Loader32 printed "cannot load strings file" for every error without a built-in text
+   (the strings file is never read); added texts in Loader32/strings.asm.
+4. VGA16 passed the device index (VD_VESA_*) as the VESA mode number, so no BIOS mode ever
+   matched (UI-18 "no working video hardware" on the EC kernel; silent idle on the
+   non-EC kernel).  Added VidFindVesaMode, which maps device -> width/height and walks
+   the BIOS mode list.
+5. VidSetVESA never issued VBE function 02h (set mode) any more.
+6. The BIOS keeps the VBE mode list inside the information block, so the per-mode
+   information is fetched behind the block, not over it.
+7. VESA variables are addressed via fs (driver dgroup) because DR_VID_TEST_DEVICE runs on
+   the caller's stack.
+
+Things that looked like failures but were not:
+* A black screen with a moving "blueway PC/GEOS ENSEMBLE" logo is the screen saver.  The
+  test GEOS.INI had screenBlankerTimeout = 1 (minute).  Move the mouse to wake it.
+* The non-EC kernel fails silently; use the EC build (loaderec.exe, *EC.GEO, geosec.ini)
+  to see real errors.  EC driver names must be given in EC form in the INI.
+
+Known remaining issues:
+* Bank switching is done with a real-mode INT 10h/4F05 per window change
+  ("for now use interrupt paging" in vga16Admin.asm sets VMI_winFunc.segment to 0).  Every
+  switch costs a real-mode round trip through HDPMI16; drawing is very slow.  A linear
+  frame buffer (VBE mode | 4000h, DPMI 0800h mapping, descriptor base changes) would fix it.
+* The splash text ("ENSEMBLE") is drawn with overlapping glyphs: font width problem in the
+  PM build, not investigated.
+* Memory benefit not measured yet; DOS 4 not tried yet.
