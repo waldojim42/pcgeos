@@ -255,3 +255,21 @@ and IDLE all loaded):
   file handles should give DOS error 4, not a jump into garbage; this looks like a DOS 4 bug
   worth a look, but nothing was changed in the DOS 4 repo.
 * HDPMI16.EXE has to be started before LOADER.EXE (it stays resident).
+
+## Conventional memory with GEOS running: normal vs protected-mode build (2026-12-23)
+
+Measured in qemu (256 MB, copy of the DOS4-ATA disk, FILES=40, DSKCACHE/CDROM/CDFS/IDLE loaded),
+both builds at the desktop, by walking the DOS memory-block chain in a dump of the first 640 KB:
+
+| build              | GEOS in conventional | HDPMI16 | free conventional (total / largest) |
+|--------------------|----------------------|---------|--------------------------------------|
+| normal (v11)       | 558,320 bytes (LOADER owns all of it) | - | 0 / 0 |
+| protected mode     | 19,168 bytes (LOADER)  | 10,416 bytes | 512 KB / 448 KB |
+
+The normal build hands every free byte of conventional memory to the GEOS heap; the protected-mode
+build keeps the heap in extended memory and leaves about 448 KB free for DOS programs.
+
+Also found: the old "v10/v11 hang at the splash on the DOS 4 disk" was FILES=20, not GEOS.  The
+normal build reaches the desktop on the DOS 4 build with FILES=40.
+
+Not yet tested: WebMagick in protected mode (the original conventional-memory crash), 86Box, hardware.
