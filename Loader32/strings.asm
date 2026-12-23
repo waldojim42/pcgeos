@@ -290,6 +290,42 @@ PrintString	proc	near
 	cmp	ax, LS_GPMI_COULD_NOT_START
 	jz	print
 
+	; The strings file is not read by this loader, so every error
+	; that can happen after startup needs a built-in text, or it
+	; falls through to the "strings file" message below.
+
+	mov	si, offset gpfString
+	cmp	ax, LS_GENERAL_PROTECTION_ERROR
+	jz	print
+
+	mov	si, offset cannotLoadKernelString
+	cmp	ax, LS_CANNOT_LOAD_KERNEL
+	jz	print
+
+	mov	si, offset notEnoughMemoryString
+	cmp	ax, LS_NOT_ENOUGH_MEMORY
+	jz	print
+
+	mov	si, offset iniCannotOpenString
+	cmp	ax, LS_INIT_FILE_CANNOT_OPEN_FILE
+	jz	print
+
+	mov	si, offset iniCannotReadString
+	cmp	ax, LS_INIT_FILE_CANNOT_READ_FILE
+	jz	print
+
+	mov	si, offset iniCorruptString
+	cmp	ax, LS_INIT_FILE_CORRUPT
+	jz	print
+
+	mov	si, offset iniTooLargeString
+	cmp	ax, LS_INIT_FILE_TOO_LARGE
+	jz	print
+
+	mov	si, offset malformedPathString
+	cmp	ax, LS_MALFORMED_PATH_SPEC
+	jz	print
+
 if LOAD_DOS_EXTENDER
 	mov	si, offset cantLoadDOSExtender
 	cmp	ax, LS_CANNOT_LOAD_DOS_EXTENDER
@@ -329,6 +365,14 @@ EC <cannotLocateKernelString	char	"cannot load geosec.geo (or cannot find geosec
 invalidMemoryArgument		char	"invalid /mNNN or /rNNN argument$"
 cannotOpenStringsFile		char	"cannot load strings file (geos.str)$"
 cantStartGPMI			char	"GEOS requires DPMI$"
+gpfString			char	"protection fault in the loader or kernel (GPMI-02)$"
+cannotLoadKernelString		char	"cannot load the kernel (geos.geo)$"
+notEnoughMemoryString		char	"not enough memory to run GEOS$"
+iniCannotOpenString		char	"cannot open geos.ini$"
+iniCannotReadString		char	"cannot read geos.ini$"
+iniCorruptString		char	"geos.ini is corrupt$"
+iniTooLargeString		char	"geos.ini is too large$"
+malformedPathString		char	"illegal path specification$"
 
 if LOAD_DOS_EXTENDER
 cantLoadDOSExtender		char	"Cannot load DOS Extender (dosext.exe)$"
