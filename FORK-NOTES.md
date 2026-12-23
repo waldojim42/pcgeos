@@ -175,3 +175,26 @@ tool) were kept because they have no 86Box replacement yet.
 
 The upstream protected-mode branch (665-protected-mode-2026) is being tried on the
 branch `pm-trial`, merged with these removals. It is not part of `master`.
+
+## Protected-mode trial (branch pm-trial), status 2026-12-23
+
+Upstream's 665-protected-mode-2026 merged into the basebox-free fork; built with the
+`pc` product and run on stock MS-DOS 6.22 (HIMEM only) under HDPMI16 in qemu. Not working yet.
+
+Fixed: (1) the DOSBox opcode probe (`FE 38`) - gone with the basebox removal; (2) KR-09 in
+`VidTestVESA` (`push bx` after MemAlloc was never popped, so MemFree got handle 10h) - one
+`pop bx` in Driver/Video/VGAlike/VGA16/vga16Admin.asm; (3) Loader32 printed "cannot load strings
+file (geos.str)" for every error that had no built-in text (it never reads geos.str) - it now has
+built-in texts for the protection-fault and kernel-load errors.
+
+Open: GEOS then runs for a long time (kernel calls, text-mode splash) and fails in DOS. A DOS
+read of handle 5 (the geode being loaded, seek/read of 4 bytes through HDPMI's DOS buffer at
+1974:0) ends up in a device-driver call with a bogus device header (DS:SI = 2020:2020, i.e. four
+ASCII spaces where an SFT field should be), the "driver" at 2020:5689 is data, and control ends up
+in zeroed memory at 8654:713c, then spins on invalid opcode FF FF. The DOS file table entry
+(or the data around it) is corrupt by then. Without SMARTDRV/DOSKEY the failure is different
+(HDPMI16 exception dump, garbled text screen), so something writes into DOS memory
+(SD/system-data area 0253-5d50 shows changes, 2 KB at 3d50-4562). Not yet known who.
+Ideas: watchpoint on the SFT entry for handle 5 with qemu's gdbstub; check whether the loader's
+snapshot/restore (LoaderRestartSystem) or the real-mode transfer-buffer size (loader assumes
+DPMI_BUFFER_SIZE 32684, HDPMI16's resident block is about 10 KB) writes past its buffer.
