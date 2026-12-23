@@ -1,4 +1,17 @@
 # PC/GEOS
+
+> **About this fork (waldojim42/pcgeos).** This is a fork of
+> [bluewaysw/pcgeos](https://github.com/bluewaysw/pcgeos) aimed at real hardware and
+> 86Box, not emulator hosts. **All emulator-host code has been removed**: the basebox /
+> DOSBox / DOSEMU host interface (`HostIf`), the host file system driver (`HostFS`),
+> the host TCP/IP driver (`HstTCPIP`), the host-only video DPI modes and the DOSBox
+> probe in the kernel. Networking runs over a packet driver, and HTTPS is a native TLS 1.3
+> client (`Library/TLS`, `Library/SSL`), not a call into the emulator. The installer
+> (`Tools/gsetup`) is new as well.
+> See [BASEBOX-REMOVAL.md](BASEBOX-REMOVAL.md) for exactly what was removed and what
+> replaces it, and [FORK-NOTES.md](FORK-NOTES.md) for the other changes. Nothing in this
+> fork has been sent to the upstream project.
+
 This repository is the official place to hold all the source codes around the PC/GEOS graphical user
 interface and its sophisticated applications. It is the source to build SDK and release version of PC/GEOS.
 It is the place to collaborate on further developments.

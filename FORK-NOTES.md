@@ -124,8 +124,8 @@ Nothing in stages 1 to 3 changes that. It needs its own project.
   Ideas if it is slow there: faster scalar multiplication (precomputed tables, 32-bit limbs
   where the CPU allows), verify only the leaf proof plus the first chain link when the root
   is already known, check intermediates lazily.
-  Still to do: remove the basebox-only `fs = hostfs.geo` / `hostif.geo` lines from the shipped
-  NET.INI template; measure worker stack use (the probe in the first version was wrong: the stack
+  (Done since: the basebox-only `hostfs.geo` / `hostif.geo` lines are gone from the shipped
+  NET.INI template.)  Still to do: measure worker stack use (the probe in the first version was wrong: the stack
   is 8 KB, with about 1 KB used by the crypto in a stand-alone test); revocation, name
   constraints and AIA fetching are not implemented.
   To get the debug log: add `-DSSL_TRACE` to CCOMFLAGS in `Library/SSL/local.mk`; it writes
@@ -163,3 +163,15 @@ Things learned that are worth keeping:
 Measured in qemu (Pentium, EMM386, slirp): example.com loads over HTTPS with the padlock
 shown; github.com completes its handshake with the full chain checked. Not measured on
 real hardware or 86Box.
+
+## Emulator-host (basebox) code removed (2026-12-23)
+
+The fork no longer contains any code that talks to an emulator host (basebox, DOSBox,
+DOSEMU): HostIf, HostFS, the host TCP/IP driver, the host SSL calls, the host-only video
+modes and the kernel's DOSBox/DOSEMU probes are gone, and every product now uses the
+packet-driver network setup. Each removal and its replacement for real hardware or 86Box
+is listed in BASEBOX-REMOVAL.md. `bin/prodLoc` and `bin/basebox.conf` (the translators'
+tool) were kept because they have no 86Box replacement yet.
+
+The upstream protected-mode branch (665-protected-mode-2026) is being tried on the
+branch `pm-trial`, merged with these removals. It is not part of `master`.
