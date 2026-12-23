@@ -1,6 +1,12 @@
-/* bn.c - Montgomery big numbers on 16-bit limbs (see bn.h) */
+/* bn.c - Montgomery big numbers on 32-bit limbs (see bn.h) */
 #include "tlsport.h"
 #include "bn.h"
+#include "mulrow.h"
+
+uint32_t BnMulAddRow(uint32_t *t, const uint32_t *a, uint32_t b, uint16_t n)
+{
+    return MulAddRowSafe(t, a, b, n);
+}
 
 void BnFromBytes(Limb *out, uint16_t n, const uint8_t *be, uint16_t len)
 {
@@ -8,8 +14,8 @@ void BnFromBytes(Limb *out, uint16_t n, const uint8_t *be, uint16_t len)
     memset(out, 0, (size_t)n * sizeof(Limb));
     for (i = 0; i < len; i++) {
         uint16_t pos = (uint16_t)(len - 1 - i);         /* byte weight 256^i */
-        if ((uint16_t)(i >> 1) >= n) break;             /* caller trims to fit */
-        out[i >> 1] |= (Limb)((uint32_t)be[pos] << ((i & 1) ? 8 : 0));
+        if ((uint16_t)(i >> 2) >= n) break;             /* caller trims to fit */
+        out[i >> 2] |= (Limb)be[pos] << (8 * (i & 3));
     }
 }
 
@@ -17,9 +23,9 @@ void BnToBytes(uint8_t *out, uint16_t outLen, const Limb *a, uint16_t n)
 {
     uint16_t i;
     for (i = 0; i < outLen; i++) {
-        uint16_t limb = (uint16_t)(i >> 1);
+        uint16_t limb = (uint16_t)(i >> 2);
         uint8_t v = 0;
-        if (limb < n) v = (uint8_t)((a[limb] >> ((i & 1) ? 8 : 0)) & 0xFF);
+        if (limb < n) v = (uint8_t)((a[limb] >> (8 * (i & 3))) & 0xFF);
         out[outLen - 1 - i] = v;
     }
 }
@@ -42,26 +48,30 @@ int BnIsZero(const Limb *a, uint16_t n)
 
 Limb BnAdd(Limb *r, const Limb *a, const Limb *b, uint16_t n)
 {
-    uint32_t c = 0;
+    uint32_t c = 0, s, u;
     uint16_t i;
     for (i = 0; i < n; i++) {
-        c += (uint32_t)a[i] + (uint32_t)b[i];
-        r[i] = (Limb)(c & 0xFFFF);
-        c >>= 16;
+        s = a[i] + c;
+        c = (s < c);
+        u = s + b[i];
+        c += (u < s);
+        r[i] = u;
     }
-    return (Limb)c;
+    return c;
 }
 
 Limb BnSub(Limb *r, const Limb *a, const Limb *b, uint16_t n)
 {
-    uint32_t borrow = 0, d;
+    uint32_t borrow = 0, d, nb;
     uint16_t i;
     for (i = 0; i < n; i++) {
-        d = (uint32_t)a[i] - (uint32_t)b[i] - borrow;
-        r[i] = (Limb)(d & 0xFFFF);
-        borrow = (d >> 16) & 1;
+        d = a[i] - b[i];
+        nb = (a[i] < b[i]);
+        r[i] = d - borrow;
+        nb |= (d < borrow);
+        borrow = nb;
     }
-    return (Limb)borrow;
+    return borrow;
 }
 
 uint16_t BnBits(const Limb *a, uint16_t n)
@@ -69,46 +79,47 @@ uint16_t BnBits(const Limb *a, uint16_t n)
     uint16_t i = n, b;
     while (i && a[i - 1] == 0) i--;
     if (i == 0) return 0;
-    b = 16;
-    while (!(a[i - 1] & (1u << (b - 1)))) b--;
-    return (uint16_t)((i - 1) * 16 + b);
+    b = 32;
+    while (!(a[i - 1] & (1UL << (b - 1)))) b--;
+    return (uint16_t)((i - 1) * 32 + b);
 }
 
 int MontSetup(Mont *mt, const uint8_t *modBE, uint16_t modLen)
 {
     uint16_t n, i, steps;
-    uint32_t x;
+    uint32_t x, carry, v;
     Limb *xv;
 
     memset(mt, 0, sizeof(*mt));
     while (modLen && modBE[0] == 0) { modBE++; modLen--; }
-    if (modLen == 0 || modLen > BN_MAX_LIMBS * 2) return 0;
+    if (modLen == 0 || modLen > BN_MAX_LIMBS * 4) return 0;
     if (!(modBE[modLen - 1] & 1)) return 0;                 /* must be odd */
-    n = (uint16_t)((modLen + 1) / 2);
+    n = (uint16_t)((modLen + 3) / 4);
     mt->n = n;
     mt->m = (Limb *)TlsAlloc((uint32_t)n * 2 * sizeof(Limb));
     mt->rr = mt->m ? mt->m + n : NULL;
-    mt->t = (uint32_t *)TlsAlloc((uint32_t)(n + 2) * sizeof(uint32_t));
+    mt->t = (Limb *)TlsAlloc((uint32_t)(n + 2) * sizeof(Limb));
     if (mt->m == NULL || mt->t == NULL) { MontFree(mt); return 0; }
     BnFromBytes(mt->m, n, modBE, modLen);
     if (n == 1 && mt->m[0] <= 1) { MontFree(mt); return 0; }
 
-    /* m0inv: Newton iteration for the inverse of m[0] mod 2^16 */
+    /* m0inv: Newton iteration for the inverse of m[0] mod 2^32 (3 bits right
+     * to start, doubling each step: 4 steps give 48) */
     x = mt->m[0];
-    for (i = 0; i < 4; i++) x = (x * (2UL - (uint32_t)mt->m[0] * x)) & 0xFFFFUL;
-    mt->m0inv = (Limb)((0UL - x) & 0xFFFFUL);
+    for (i = 0; i < 4; i++) x = x * (2UL - mt->m[0] * x);
+    mt->m0inv = (Limb)(0UL - x);
 
-    /* R^2 mod m by doubling 1, 32n times */
+    /* R^2 mod m by doubling 1, 64n times */
     xv = mt->rr;
     memset(xv, 0, (size_t)n * sizeof(Limb));
     xv[0] = 1;
-    steps = (uint16_t)(32 * n);
+    steps = (uint16_t)(64 * n);
     while (steps--) {
-        uint32_t carry = 0, v;
+        carry = 0;
         for (i = 0; i < n; i++) {
-            v = ((uint32_t)xv[i] << 1) | carry;
-            xv[i] = (Limb)(v & 0xFFFF);
-            carry = v >> 16;
+            v = xv[i];
+            xv[i] = (v << 1) | carry;
+            carry = v >> 31;
         }
         if (carry || BnCmp(xv, mt->m, n) >= 0) BnSub(xv, xv, mt->m, n);
     }
@@ -125,34 +136,26 @@ void MontFree(Mont *mt)
 void MontMul(const Mont *mt, Limb *out, const Limb *a, const Limb *b)
 {
     uint16_t n = mt->n, i, j;
-    uint32_t *t = mt->t, s, c, bi, mm;
+    Limb *t = mt->t;
     const Limb *m = mt->m;
+    uint32_t c, c2, s, mm;
 
     for (j = 0; j < (uint16_t)(n + 2); j++) t[j] = 0;
     for (i = 0; i < n; i++) {
-        bi = b[i];
-        c = 0;
-        for (j = 0; j < n; j++) {
-            s = t[j] + (uint32_t)a[j] * bi + c;
-            t[j] = s & 0xFFFF;
-            c = s >> 16;
-        }
+        /* t += a * b[i] */
+        c = BnMulAddRow(t, a, b[i], n);
         s = t[n] + c;
-        t[n] = s & 0xFFFF;
-        t[n + 1] = s >> 16;
+        t[n] = s;
+        t[n + 1] = (s < c);
 
-        mm = (t[0] * (uint32_t)mt->m0inv) & 0xFFFF;
-        s = t[0] + mm * (uint32_t)m[0];
-        c = s >> 16;
-        for (j = 1; j < n; j++) {
-            s = t[j] + mm * (uint32_t)m[j] + c;
-            t[j - 1] = s & 0xFFFF;
-            c = s >> 16;
-        }
+        /* t += m * mm makes limb 0 zero; then drop it (divide by 2^32) */
+        mm = t[0] * mt->m0inv;
+        c = BnMulAddRow(t, m, mm, n);
         s = t[n] + c;
-        t[n - 1] = s & 0xFFFF;
-        c = s >> 16;
-        t[n] = t[n + 1] + c;
+        c2 = (s < c);
+        for (j = 0; (uint16_t)(j + 1) < n; j++) t[j] = t[j + 1];
+        t[n - 1] = s;
+        t[n] = t[n + 1] + c2;
     }
     /* result is t[0..n] < 2m; subtract m once if needed */
     {
@@ -165,14 +168,16 @@ void MontMul(const Mont *mt, Limb *out, const Limb *a, const Limb *b)
             }
         }
         if (ge) {
-            uint32_t borrow = 0, d;
+            uint32_t borrow = 0, d, nb;
             for (i = 0; i < n; i++) {
-                d = t[i] - (uint32_t)m[i] - borrow;
-                out[i] = (Limb)(d & 0xFFFF);
-                borrow = (d >> 16) & 1;
+                d = t[i] - m[i];
+                nb = (t[i] < m[i]);
+                out[i] = d - borrow;
+                nb |= (d < borrow);
+                borrow = nb;
             }
         } else {
-            for (i = 0; i < n; i++) out[i] = (Limb)t[i];
+            for (i = 0; i < n; i++) out[i] = t[i];
         }
     }
 }

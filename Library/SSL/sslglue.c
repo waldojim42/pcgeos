@@ -37,7 +37,7 @@
 #include "certcheck.h"
 
 #ifndef SSL_WORKER_PRIO
-#define SSL_WORKER_PRIO PRIORITY_STANDARD
+#define SSL_WORKER_PRIO PRIORITY_HIGH
 #endif
 #ifndef SSL_WORKER_STACK
 #define SSL_WORKER_STACK 8192
@@ -524,13 +524,15 @@ SSL_METHOD* _pascal _export SSLv2_client_method(void)  { return (SSL_METHOD *)&d
 SSL_METHOD* _pascal _export SSLv3_client_method(void)  { return (SSL_METHOD *)&dummyMethod; }
 SSL_METHOD* _pascal _export SSLv23_client_method(void) { return (SSL_METHOD *)&dummyMethod; }
 
-SSL_CTX* _pascal _export SSL_CTX_new(SSL_METHOD *meth) { return (SSL_CTX *)&dummyCtx; }
+SSL_CTX* _pascal _export SSL_CTX_new(SSL_METHOD *meth) { TRACE("SSL_CTX_new"); return (SSL_CTX *)&dummyCtx; }
 void _pascal _export SSL_CTX_free(SSL_CTX *ctx) {}
 
 SSL* _pascal _export SSL_new(SSL_CTX *ctx)
 {
-    SslConn *c = (SslConn *)malloc(sizeof(SslConn));
+    SslConn *c;
 
+    TRACE("SSL_new");
+    c = (SslConn *)malloc(sizeof(SslConn));
     if (c) memset(c, 0, sizeof(SslConn));
     return (SSL *)c;
 }
@@ -546,6 +548,7 @@ void _pascal _export SSL_free(SSL *ssl)
 
 int _pascal _export SSL_set_fd(SSL *ssl, int fd)
 {
+    TRACE("SSL_set_fd");
     ((SslConn *)ssl)->sock = (Socket)fd;
     return 1;
 }
@@ -553,7 +556,10 @@ int _pascal _export SSL_set_fd(SSL *ssl, int fd)
 int _pascal _export SSL_set_tlsext_host_name(SSL *ssl, char *name)
 {
     SslConn *c = (SslConn *)ssl;
-    word n = (word)TlsStrLen(name);
+    word n;
+
+    TRACE("SSL_set_tlsext_host_name");
+    n = (word)TlsStrLen(name);
 
     if (n >= sizeof(c->host)) return 0;
     memcpy(c->host, name, n + 1);

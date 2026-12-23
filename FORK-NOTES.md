@@ -130,3 +130,36 @@ Nothing in stages 1 to 3 changes that. It needs its own project.
   constraints and AIA fetching are not implemented.
   To get the debug log: add `-DSSL_TRACE` to CCOMFLAGS in `Library/SSL/local.mk`; it writes
   SSLLOG.TXT in the private data directory. The release build has it off.
+
+## 32-bit big numbers and the v10 release (2026-12-22)
+
+The TLS library's big-number code now works on 32-bit limbs (X25519 on eight of them),
+with the one inner loop, `t[0..n) += a[0..n) * b`, written as inline 386 assembly in
+`Library/SSL/mulrow.h`. Everything else in the GEOS C code was already compiled with `-3`.
+
+Things learned that are worth keeping:
+
+- **Pragma register lists follow the calling convention.** GEOS builds with `-ecp`
+  (Pascal), so a `#pragma aux` with several `parm` registers got them in reverse order
+  and the first GEOS build wrote through `0:n`, over the interrupt vectors. Bare-DOS
+  tests use the default convention and passed. The asm now takes ONE argument, a pointer
+  to a struct, which no convention can reorder. Test inline asm with
+  `wcl ... -ecp -zu -zp1` as well as the defaults.
+- **Never touch FS or GS** in GEOS code; the extended-memory swap driver keeps them
+  loaded with big-real-mode limits and reloading them resets the limit. DS is fine to
+  borrow (push/pop it inside the asm); the compile flags only forbid a pragma from
+  declaring DS, FS or GS as modified.
+- **Worker thread priority matters more than the arithmetic.** At `PRIORITY_STANDARD` the
+  TLS worker shared the CPU with the browser's UI threads and the handshake took 7 to
+  11 s in qemu (X25519 alone 1 to 3 s). At `PRIORITY_HIGH` the same code takes 1.3 s
+  (X25519 0.1 s). Bare DOS does the whole set of checks in about 0.2 s.
+- **Do not time anything with the trace log on.** Each trace line is a DOS file write.
+  For timing, write marks to port 0xE9 (`-debugcon file:` in qemu) and stamp them on
+  the host; that costs nothing.
+- A code-sampling trick for qemu: poll `info registers` over the monitor and read the
+  bytes at CS:IP; it found a stack-copy loop eating 63% of the time in one version.
+  (qemu's monitor takes one client at a time, so connect after the browser's keystrokes.)
+
+Measured in qemu (Pentium, EMM386, slirp): example.com loads over HTTPS with the padlock
+shown; github.com completes its handshake with the full chain checked. Not measured on
+real hardware or 86Box.

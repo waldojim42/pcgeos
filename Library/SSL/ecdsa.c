@@ -136,7 +136,7 @@ static void Add(Ctx *c, Pt *r, const Pt *p, const Pt *q)
     memcpy(r->z, t[13], (size_t)c->n * sizeof(Limb));
 }
 
-static int Bit(const Limb *a, uint16_t i) { return (a[i >> 4] >> (i & 15)) & 1; }
+static int Bit(const Limb *a, uint16_t i) { return (int)((a[i >> 5] >> (i & 31)) & 1); }
 
 /* DER INTEGER at *p: sets value pointer/length (leading zeros stripped) */
 static int DerInt(const uint8_t **p, const uint8_t *end, const uint8_t **v, uint16_t *vl)
