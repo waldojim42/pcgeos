@@ -7,7 +7,7 @@ vga16Manager.eobj: vidcomGeode.def geos.def heap.def geode.def resource.def \
                 Internal/tmatrix.def Internal/fontDr.def file.def \
                 Internal/window.def Internal/interrup.def \
                 Internal/threadIn.def Internal/videoDr.def hugearr.def \
-                initfile.def hostif.def vga16Constant.def \
+                initfile.def vga16Constant.def \
                 vidcomConstant.def vga16Macro.def vidcomMacro.def \
                 vga16DevInfo.asm vidcomTables.asm vga16Tables.asm \
                 vidcomVariable.def vga16Variable.def vga16StringTab.asm \
@@ -21,4 +21,4 @@ vga16Manager.eobj: vidcomGeode.def geos.def heap.def geode.def resource.def \
                 vidcomLine.asm vidcomPutLine.asm vidcomRaster.asm \
                 vga16Raster.asm vga16Admin.asm vidcomExclBounds.asm
 
-vga16EC.geo vga16.geo : geos.ldf hostif.ldf 
+vga16EC.geo vga16.geo : geos.ldf 

@@ -1129,10 +1129,11 @@ Boolean CheckNoISP(void)
 				  apCat, sizeof(apCat), &datasize)) {
 
 #ifdef ERROR_CHECK
+	/* an old emulator-host setting: no ISP needed, as before */
 	if(strcmp(apCat, "EC Host TCP/IP Driver") == 0) {
 	    return FALSE;
 	}
-else
+#else
 	if(strcmp(apCat, "Host TCP/IP Driver") == 0) {
 	    return FALSE;
 	}

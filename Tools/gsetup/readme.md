@@ -44,11 +44,9 @@ GEOS.INI. The names are relative to the target directory, which is the
 directory GEOS is started from, and point to the copy of `BOOT` on the hard
 disk.
 
-Other file system drivers, such as the BASEBOX host file system driver, are
-declared in `[system] fs` of NET.INI, which the build generates together with
-the driver files. NET.INI marks the key with `fs.list = merged`, so the kernel
-reads `fs` as a list merged over all INI files:
-GFS.INI entries first (MegaFile), then NET.INI entries (HostFS), then drivers
+Other file system drivers can be declared in `[system] fs`, in NET.INI or in
+GEOS.INI. The key is a list (`fs.list = merged`) that the kernel merges over all
+INI files: GFS.INI entries first (MegaFile), then NET.INI entries, then drivers
 added in GEOS.INI. Drivers removed in Preferences are recorded as
 `fs.disabled` in GEOS.INI; because the names come from the INI files, not
 from the installation, such a removal stays valid when gsetup runs again.

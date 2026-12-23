@@ -7,64 +7,26 @@ an emulator on the development machine. The `target` script in
 `%ROOT_DIR%/bin` starts the emulator with the composed target environment 
 and attaches Swat to it.
 
-Two emulators can be used as target host:
+The target runs in **86Box**. [86Box](https://86box.net) emulates real PC 
+hardware (BIOS, chipset, serial ports, video cards), from a 286 up to a 
+Pentium. The target is put on a bootable FreeDOS hard disk image, and Swat 
+is connected over the emulated serial port with the serial Swat stub.
 
-+ **DOSBox or basebox** (default). basebox is the DOSBox variant made for 
-PC/GEOS ([pcgeos-basebox](https://github.com/bluewaysw/pcgeos-basebox/tags)). 
-The target directory is mounted as drive C:, and Swat is connected over 
-emulated IPX networking.
+This fork no longer supports DOSBox or basebox as the target. basebox gave 
+PC/GEOS a private "host interface" (host file system, host TCP/IP, host 
+video modes); that code was removed, because nothing but that emulator 
+answered it. See `BASEBOX-REMOVAL.md` in the root of the repository.
 
-+ **86Box** (optional). [86Box](https://86box.net) emulates real PC hardware 
-(BIOS, chipset, serial ports, video cards), from a 286 up to a Pentium. 
-The target is put on a bootable FreeDOS hard disk image, and Swat is 
-connected over the emulated serial port with the serial Swat stub.
+The target environment is built with `buildbbx` (see the README of the 
+repository). If you build both the EC and the NC target, `target` starts 
+the EC target and `target -n` the NC target.
 
-Both use the same target environment, built with `buildbbx` (see the 
-README of the repository). If you build both the EC and the NC target, 
-`target` starts the EC target and `target -n` the NC target.
+## 11.1 Removed: DOSBox and basebox
 
-## 11.1 DOSBox and basebox
-
-### 11.1.1 Setup
-
-DOSBox is used if it is on the executable path. To use basebox instead, 
-set `BASEBOX` to `basebox` if it is on the executable path, or to the 
-full path of the basebox executable:
-
-    set BASEBOX=basebox
-
-The settings of the emulated PC are in `%ROOT_DIR%/bin/basebox.conf`.
-
-### 11.1.2 Starting the Target
-
-+ `%ROOT_DIR%/bin/target` launches the EC ("debug") version, 
-`target -n` the NC version.
-+ Swat stops immediately after the first stage of the boot process.
-+ Enter `quit` at the "=>" prompt to detach the debugger and launch 
-PC/GEOS stand-alone, or enter `c` to launch with the debugger running in 
-the background (slower).
-
-On Linux, install the xdotool package; it makes sure Swat gets the 
-keyboard focus when needed.
-
-### 11.1.3 Customizing the Target Environment
-
-To customize the settings of the emulated PC only for yourself, do not 
-change `%ROOT_DIR%/bin/basebox.conf`. Instead:
-
-+ Create a file called `basebox_user.conf` in the `%LOCAL_ROOT%` folder.
-+ Enter the new settings there. They override those of `basebox.conf`. 
-Example:
-
-~~~
-[cpu]
-cycles=55000
-~~~
-
-Further environment variables used by `target`:
-
-+ `GEOS_CDROM_DRIVE`: a CD-ROM drive or an ISO image, mounted as drive R:.
-+ `GEOS_CENTRAL_STORAGE`: a directory mounted as drive S:.
+The `BASEBOX` variable, `basebox.conf` and `basebox_user.conf` are no 
+longer used by `target`. Use 86Box (below). `bin/prodLoc`, the 
+translators' helper, still starts a DOSBox-style emulator and has not 
+been replaced yet.
 
 ## 11.2 86Box
 
@@ -99,9 +61,8 @@ manifest. Files in a directory given by `FREEDOS_SYSDIR` take precedence
 
 ### 11.2.2 Setup and Activation
 
-+ Set `USE_86BOX` to the full path of the 86Box executable, like 
-`BASEBOX` for basebox. A value like `1` uses 86Box from the executable 
-path. Examples:
++ Set `USE_86BOX` to the full path of the 86Box executable. A value 
+like `1` uses 86Box from the executable path. Examples:
 
 ~~~
 set USE_86BOX=C:\86Box\86Box.exe
@@ -114,8 +75,6 @@ below; default `pm32`).
 set, the build also creates or updates the disk image.
 + `%ROOT_DIR%/bin/target` (or `target -n`) updates the disk image, starts 
 86Box and then Swat. Swat waits until GEOS has booted on the emulated PC.
-+ To switch back to DOSBox/basebox, clear `USE_86BOX` 
-(`set USE_86BOX=`).
 
 ### 11.2.3 Emulated Machines
 
@@ -175,7 +134,7 @@ takes over the detected memory sizes.
 Environment variables:
 
 + `USE_86BOX`: full path of the 86Box executable. If it is set, 
-`buildbbx` and `target` use 86Box; if it is empty, DOSBox/basebox is used.
+`buildbbx` composes the 86Box disk image and `target` starts 86Box; `target` stops with a message if it is empty.
 + `TARGET_PLATFORM`: emulated machine, `pm32` (default), `pm16` or `rm16`.
 + `BOX86_ROMS`: 86Box ROM directory.
 + `BOX86_PORT`: TCP port of the serial link on Linux (default 8079).
@@ -189,7 +148,7 @@ of the download (see above).
 + `GEOS_IMG_SIZE`: size of a new disk image in MB (default 256, at most 
 504).
 + `GEOS_CDROM_DRIVE`: an ISO image, attached as CD-ROM (drive R: in DOS). 
-`GEOS_CENTRAL_STORAGE` is only supported with DOSBox/basebox.
+`GEOS_CENTRAL_STORAGE` is no longer supported (it needed DOSBox mounts).
 
 The configuration of the emulated PC is generated from layers on every 
 start of `target`:

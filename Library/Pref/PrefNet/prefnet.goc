@@ -26,7 +26,6 @@
 /* identifiers of the items in the list */
 #define PREF_NET_TYPE_PKT       0       /* Packet Ethernet */
 #define PREF_NET_TYPE_PPP       1       /* dial-up */
-#define PREF_NET_TYPE_HOST      2       /* host TCP/IP driver (emulator) */
 #define PREF_NET_TYPE_OTHER     3       /* anything else, such as ODI */
 
 #define PREF_NET_BUFFER_SIZE    48
@@ -50,7 +49,6 @@ static const char prefNetKeyPermName[]  = "linkPermName";
 
 static const char prefNetTextPacket[]   = "Packet Ethernet";
 static const char prefNetTextDialup[]   = "Dial-up (PPP)";
-static const char prefNetTextHost[]     = "Host TCP/IP (emulator)";
 static const char prefNetTextOther[]    = "Another type, set in Dial-up & Configure";
 
 static const char prefNetTextSame[] =
@@ -106,7 +104,7 @@ static GeodeToken prefNetDialupToken = { { 'I', 'D', 'I', 'A' }, 0 };
 
 @object GenItemGroupClass TypeGroup = {
     GI_visMoniker = "Connection type:";
-    GI_comp = @TypePacketItem, @TypeDialupItem, @TypeHostItem;
+    GI_comp = @TypePacketItem, @TypeDialupItem;
     GIGI_selection = PREF_NET_TYPE_PKT;
     GIGI_numSelections = 1;
 
@@ -123,11 +121,6 @@ static GeodeToken prefNetDialupToken = { { 'I', 'D', 'I', 'A' }, 0 };
 @object GenItemClass TypeDialupItem = {
     GI_visMoniker = "Dial-up (PPP)";
     GII_identifier = PREF_NET_TYPE_PPP;
-}
-
-@object GenItemClass TypeHostItem = {
-    GI_visMoniker = "Host TCP/IP (emulator)";
-    GII_identifier = PREF_NET_TYPE_HOST;
 }
 
 @object GenGlyphClass CurrentText = {
@@ -182,7 +175,8 @@ PrefNetReadCurrentType(void)
                                     domain, PREF_NET_BUFFER_SIZE - 1, &size);
 
     if (strstr(driver, "Host") != NULL) {
-        return PREF_NET_TYPE_HOST;
+        /* an obsolete emulator-host setting: the packet driver replaces it */
+        return PREF_NET_TYPE_PKT;
     }
     if (strcmp(domain, "EtherPKT") == 0) {
         return PREF_NET_TYPE_PKT;
@@ -202,16 +196,6 @@ PrefNetWriteType(word type)
 {
     const char *driver;
     const char *link;
-
-    if (type == PREF_NET_TYPE_HOST) {
-        NEC(driver = "Host TCP/IP Driver";)
-        EC(driver = "EC Host TCP/IP Driver";)
-        InitFileWriteString(prefNetCategory, prefNetKeyDriver, driver);
-        InitFileDeleteEntry(prefNetCategory, prefNetKeyLink);
-        InitFileWriteString(prefNetCategory, prefNetKeyDomain, "Host");
-        InitFileDeleteEntry(prefNetCategory, prefNetKeyPermName);
-        return;
-    }
 
     NEC(driver = "TCP/IP Driver";)
     EC(driver = "EC TCP/IP Driver";)
@@ -264,9 +248,6 @@ void _export _pascal PrefGetModuleInfo(PrefModuleInfo *modInfo)
     switch (type) {
         case PREF_NET_TYPE_PKT:
             name = prefNetTextPacket;
-            break;
-        case PREF_NET_TYPE_HOST:
-            name = prefNetTextHost;
             break;
         case PREF_NET_TYPE_OTHER:
             name = prefNetTextOther;

@@ -133,7 +133,6 @@
 
 @extern object IDConnectionNetType;
 @extern visMoniker netTypeDefaultStr;
-@extern visMoniker netTypeHostStr;
 @extern visMoniker netTypePppStr;
 @extern visMoniker netTypeOdiStr;
 @extern visMoniker netTypePktStr;

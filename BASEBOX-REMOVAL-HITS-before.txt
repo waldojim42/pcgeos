@@ -1,0 +1,1134 @@
+# Raw hits for emulator-host (basebox/DOSBox/DOSEMU) code, generated 2026-12-23 at 6d5603f92
+# pattern: basebox|dosbox|dosemu|hostif|hostfs|host[ _-]?service|HOST_SERVICE|38ffh|0x38ff|HIF_|hsttcpip|host tcp/ip|pcgeos-basebox (case-insensitive); excludes TechDocs, Library/TLS, Tools/swat opcode tables
+# Regenerate with the command in BASEBOX-REMOVAL.md. file:line:text
+Appl/Breadbox/BbxBrow/navigate/NAVIGATE.goc:1132:	if(strcmp(apCat, "EC Host TCP/IP Driver") == 0) {
+Appl/Breadbox/BbxBrow/navigate/NAVIGATE.goc:1136:	if(strcmp(apCat, "Host TCP/IP Driver") == 0) {
+Appl/Breadbox/testapps/pstopdf/pstopdf.goc:108: *  to SPOOL due to limits on arguement length in DOSBox.  After converion
+Appl/IDialup/IDialup.goc:1945:            NEC(char *driver = "Host TCP/IP Driver" ; )
+Appl/IDialup/IDialup.goc:1946:            EC(char *driver = "EC Host TCP/IP Driver" ; )
+CInclude/hostif.h:6: * FILE:	hostif.h
+CInclude/hostif.h:10: *	C version of hostif.def
+CInclude/hostif.h:16:#ifndef	__HOSTIF_H
+CInclude/hostif.h:17:#define __HOSTIF_H
+CInclude/hostif.h:22:	HIF_API_HOST=0,
+CInclude/hostif.h:23:	HIF_API_VIDEO=1,
+CInclude/hostif.h:24:	HIF_API_SSL=2,
+CInclude/hostif.h:25:	HIF_API_SOCKET=3,
+CInclude/hostif.h:26:	HIF_API_FS=4,
+CInclude/hostif.h:27:	HIF_API_HOSTFS=5
+CInclude/hostif.h:28:} HostIfAPI;
+CInclude/hostif.h:31:	HIF_NOTIFY_DISPLAY_SIZE_CHANGE=1,
+CInclude/hostif.h:32:	HIF_NOTIFY_SOCKET_STATE_CHANGE=2,
+CInclude/hostif.h:33:	HIF_NOTIFY_DRIVE_CHANGE=3,
+CInclude/hostif.h:34:	HIF_NOTIFY_FS_CHANGES=4,
+CInclude/hostif.h:35:	HIF_NOTIFY_HOSTFS_CHANGES=5
+CInclude/hostif.h:36:} HostIfNotifiation;
+CInclude/hostif.h:38:typedef WordFlags HostIfFunctions;
+CInclude/hostif.h:41: * Check hostif.def for details on input, output and
+CInclude/hostif.h:45:#define HIF_SET_VIDEO_PARAMS		4
+CInclude/hostif.h:46:#define	HIF_SET_EVENT_INTERRUPT		5
+CInclude/hostif.h:47:#define	HIF_GET_VIDEO_PARAMS		8
+CInclude/hostif.h:48:#define HIF_GET_EVENT			9
+CInclude/hostif.h:49:#define HIF_API_CHECK			98
+CInclude/hostif.h:51:#define HIF_NETWORKING_BASE		1000
+CInclude/hostif.h:52:#define HIF_NC_RESOLVE_ADDR		HIF_NETWORKING_BASE
+CInclude/hostif.h:53:#define HIF_NC_ALLOC_CONNECTION		HIF_NETWORKING_BASE+1
+CInclude/hostif.h:54:#define HIF_NC_CONNECT_REQUEST		HIF_NETWORKING_BASE+2
+CInclude/hostif.h:55:#define HIF_NC_SEND_DATA		HIF_NETWORKING_BASE+3
+CInclude/hostif.h:56:#define HIF_NC_NEXT_RECV_SIZE		HIF_NETWORKING_BASE+4
+CInclude/hostif.h:57:#define HIF_NC_RECV_NEXT		HIF_NETWORKING_BASE+5
+CInclude/hostif.h:58:#define HIF_NC_RECV_NEXT_CLOSE		HIF_NETWORKING_BASE+6
+CInclude/hostif.h:59:#define HIF_NC_CLOSE			HIF_NETWORKING_BASE+7
+CInclude/hostif.h:60:#define HIF_NC_DISCONNECT		HIF_NETWORKING_BASE+8
+CInclude/hostif.h:61:#define HIF_NC_CONNECTED		HIF_NETWORKING_BASE+9
+CInclude/hostif.h:62:#define HIF_NETWORKING_END		1199
+CInclude/hostif.h:64:#define HIF_SSL_BASE			1200
+CInclude/hostif.h:65:#define HIF_SSL_V2_GET_CLIENT_METHOD	HIF_SSL_BASE
+CInclude/hostif.h:66:#define HIF_SSL_SSLEAY_ADD_SSL_ALGO	HIF_SSL_BASE+1
+CInclude/hostif.h:67:#define HIF_SSL_CTX_NEW			HIF_SSL_BASE+2
+CInclude/hostif.h:68:#define HIF_SSL_CTX_FREE		HIF_SSL_BASE+3
+CInclude/hostif.h:69:#define HIF_SSL_NEW			HIF_SSL_BASE+4
+CInclude/hostif.h:70:#define HIF_SSL_FREE			HIF_SSL_BASE+5
+CInclude/hostif.h:71:#define HIF_SSL_SET_FD			HIF_SSL_BASE+6
+CInclude/hostif.h:72:#define HIF_SSL_CONNECT			HIF_SSL_BASE+7
+CInclude/hostif.h:73:#define HIF_SSL_SHUTDOWN		HIF_SSL_BASE+8
+CInclude/hostif.h:74:#define HIF_SSL_READ			HIF_SSL_BASE+9
+CInclude/hostif.h:75:#define HIF_SSL_WRITE			HIF_SSL_BASE+10
+CInclude/hostif.h:76:#define HIF_SSL_V23_CLIENT_METHOD	HIF_SSL_BASE+11
+CInclude/hostif.h:77:#define HIF_SSL_V3_CLIENT_METHOD	HIF_SSL_BASE+12
+CInclude/hostif.h:78:#define HIF_SSL_GET_SSL_METHOD		HIF_SSL_BASE+13
+CInclude/hostif.h:79:#define HIF_SSL_SET_CALLBACK		HIF_SSL_BASE+14
+CInclude/hostif.h:80:#define HIF_SSL_SET_TLSEXT_HOST_NAME	HIF_SSL_BASE+15
+CInclude/hostif.h:81:#define HIF_SSL_SET_SSL_METHOD		HIF_SSL_BASE+16
+CInclude/hostif.h:82:#define HIF_SSL_END			1299
+CInclude/hostif.h:84:#define HIF_FS_BASE			1300
+CInclude/hostif.h:85:#define HIF_FS_ENABLE			HIF_FS_BASE
+CInclude/hostif.h:86:#define HIF_FS_INT21			HIF_FS_BASE+1
+CInclude/hostif.h:87:#define HIF_FS_GET_DRIVE_INFO		HIF_FS_BASE+2
+CInclude/hostif.h:88:#define HIF_FS_GET_DRIVE_GENERATION	HIF_FS_BASE+3
+CInclude/hostif.h:89:#define HIF_FS_POLL_CHANGES		HIF_FS_BASE+4
+CInclude/hostif.h:90:#define HIF_FS_END			1399
+CInclude/hostif.h:92:#define HIF_HOSTFS_BASE			1400
+CInclude/hostif.h:93:#define HIF_HOSTFS_INIT			HIF_HOSTFS_BASE
+CInclude/hostif.h:94:#define HIF_HOSTFS_MOUNT		HIF_HOSTFS_BASE+1
+CInclude/hostif.h:95:#define HIF_HOSTFS_CALL			HIF_HOSTFS_BASE+2
+CInclude/hostif.h:96:#define HIF_HOSTFS_END			1499
+CInclude/hostif.h:102:extern word _pascal HostIfDetect(HostIfAPI apiid);
+CInclude/hostif.h:103:extern dword _pascal HostIfCall(HostIfFunctions func, 
+CInclude/hostif.h:111:pragma Alias(HostIfDetect, "HOSTIFDETECT");
+CInclude/hostif.h:112:pragma Alias(HostIfCall, "HOSTIFCALL");
+Driver/IFS/DOS/Common/dosGeode.def:110:; BASEBOX host file system fast path (see OS2/os2HostFs.asm). Off unless
+Driver/IFS/DOS/Common/dosUtils.asm:1247:	; Through DOSUtilInt21, so the BASEBOX host can execute the long
+Driver/IFS/DOS/Common/dosUtils.asm:1571:	; With long file names from the BASEBOX host, long names travel in
+Driver/IFS/DOS/Common/dosUtils.asm:1825:	; Under pcgeos-basebox, let the host execute the call directly (no
+Driver/IFS/DOS/Common/dosUtils.asm:1831:		call	DOSHostFsInt21
+Driver/IFS/DOS/Common/dosUtils.asm:1835:	; A long file name call the host didn't execute (no BASEBOX, or long
+Driver/IFS/DOS/Common/dosVirtual.asm:1502:	Without long names from the BASEBOX host or from DOS, os2Lfn.asm
+Driver/IFS/DOS/Common/dosVirtual.asm:4273:	; Names from the BASEBOX host's long file name calls are in the GEOS
+Driver/IFS/DOS/OS2/os2.gp:21:library hostif
+Driver/IFS/DOS/OS2/os2HostFs.asm:6:MODULE:		OS/2 (DOSBox/BASEBOX) IFS Driver
+Driver/IFS/DOS/OS2/os2HostFs.asm:7:FILE:		os2HostFs.asm
+Driver/IFS/DOS/OS2/os2HostFs.asm:12:    INT DOSHostFsInt21		Try to execute a DOS call via the host
+Driver/IFS/DOS/OS2/os2HostFs.asm:13:    INT OS2HostFsInit		Detect and enable the host FS fast path
+Driver/IFS/DOS/OS2/os2HostFs.asm:14:    INT OS2HostFsGetDriveParams	Classify a drive using host information
+Driver/IFS/DOS/OS2/os2HostFs.asm:15:    INT OS2HostFsPollChanges	Collect host file changes, notify GEOS
+Driver/IFS/DOS/OS2/os2HostFs.asm:16:    EXT OS2HostFsChangesPending	HostIf handler: host changes pending
+Driver/IFS/DOS/OS2/os2HostFs.asm:17:    INT OS2HostFsShutdown	Unregister the handler (DR_EXIT)
+Driver/IFS/DOS/OS2/os2HostFs.asm:20:	BASEBOX host file system fast path.
+Driver/IFS/DOS/OS2/os2HostFs.asm:22:	When running under pcgeos-basebox, DOS file system calls made
+Driver/IFS/DOS/OS2/os2HostFs.asm:40:; Stack layout of DOSHostFsInt21. The register frame passed to the host
+Driver/IFS/DOS/OS2/os2HostFs.asm:43:HostFsStack	struct
+Driver/IFS/DOS/OS2/os2HostFs.asm:44:    HFS_frame	HostFsFrame	; passed to the host
+Driver/IFS/DOS/OS2/os2HostFs.asm:47:HostFsStack	ends
+Driver/IFS/DOS/OS2/os2HostFs.asm:53:		DOSHostFsInt21
+Driver/IFS/DOS/OS2/os2HostFs.asm:70:	Build a HostFsFrame on the stack from the registers. Reject
+Driver/IFS/DOS/OS2/os2HostFs.asm:72:	touching the port. Otherwise pass ss:frame to HIF_FS_INT21 and,
+Driver/IFS/DOS/OS2/os2HostFs.asm:77:	HostIfCall, so it cannot interleave with another HostIf user.
+Driver/IFS/DOS/OS2/os2HostFs.asm:85:DOSHostFsInt21	proc	near
+Driver/IFS/DOS/OS2/os2HostFs.asm:88:		sub	sp, size HostFsFrame
+Driver/IFS/DOS/OS2/os2HostFs.asm:115:		mov	al, ds:hostFsFuncMap[bx]
+Driver/IFS/DOS/OS2/os2HostFs.asm:120:	; Hand ss:bp (the frame) to the host. ax only carries the HostIf
+Driver/IFS/DOS/OS2/os2HostFs.asm:123:		mov	ax, HIF_FS_INT21
+Driver/IFS/DOS/OS2/os2HostFs.asm:126:		mov	dx, size HostFsFrame
+Driver/IFS/DOS/OS2/os2HostFs.asm:128:		call	HostIfCall		; ax <- status, si <- magic,
+Driver/IFS/DOS/OS2/os2HostFs.asm:130:		cmp	ax, HIF_OK
+Driver/IFS/DOS/OS2/os2HostFs.asm:132:		cmp	si, HOSTFS_MAGIC
+Driver/IFS/DOS/OS2/os2HostFs.asm:134:		cmp	bx, HOSTFS_EXECUTED
+Driver/IFS/DOS/OS2/os2HostFs.asm:142:		test	ss:[bp].HFS_frame.HFF_flags, HOSTFS_FRAME_CARRY
+Driver/IFS/DOS/OS2/os2HostFs.asm:153:		test	ss:[bp].HFS_frame.HFF_flags, HOSTFS_FRAME_CARRY
+Driver/IFS/DOS/OS2/os2HostFs.asm:176:		add	sp, size HostFsFrame	; flags are restored by popf
+Driver/IFS/DOS/OS2/os2HostFs.asm:180:DOSHostFsInt21	endp
+Driver/IFS/DOS/OS2/os2HostFs.asm:189:		OS2HostFsInit
+Driver/IFS/DOS/OS2/os2HostFs.asm:192:SYNOPSIS:	Detect the BASEBOX FS sub-API and enable the fast path.
+Driver/IFS/DOS/OS2/os2HostFs.asm:196:RETURN:		hostFsAvail set if the fast path is active
+Driver/IFS/DOS/OS2/os2HostFs.asm:200:	HostIfDetect for HIF_API_FS: the host answers with the ID
+Driver/IFS/DOS/OS2/os2HostFs.asm:204:	HIF_FS_ENABLE registers our PSP (the host only serves this
+Driver/IFS/DOS/OS2/os2HostFs.asm:205:	process) and has the host fill hostFsFuncMap with the DOS
+Driver/IFS/DOS/OS2/os2HostFs.asm:214:OS2HostFsInit	proc	near
+Driver/IFS/DOS/OS2/os2HostFs.asm:218:	; Is this BASEBOX, and does it have the FS sub-API?
+Driver/IFS/DOS/OS2/os2HostFs.asm:220:		mov	ax, HIF_API_FS
+Driver/IFS/DOS/OS2/os2HostFs.asm:221:		call	HostIfDetect		; ax <- sub-API version, 0 if none
+Driver/IFS/DOS/OS2/os2HostFs.asm:222:		cmp	ax, HOSTFS_API_VERSION
+Driver/IFS/DOS/OS2/os2HostFs.asm:225:		mov	ds:[hostFsVersion], ax
+Driver/IFS/DOS/OS2/os2HostFs.asm:230:		mov	ax, HIF_FS_ENABLE
+Driver/IFS/DOS/OS2/os2HostFs.asm:233:		mov	cx, offset hostFsFuncMap
+Driver/IFS/DOS/OS2/os2HostFs.asm:234:		mov	dx, HOSTFS_FUNC_MAP_SIZE
+Driver/IFS/DOS/OS2/os2HostFs.asm:235:		mov	di, HOSTFS_OPT_FILE_NOTIFY ; watch for host file changes
+Driver/IFS/DOS/OS2/os2HostFs.asm:238:		mov	ax, ds:[hostFsVersion]
+Driver/IFS/DOS/OS2/os2HostFs.asm:242:		call	HostIfCall		; ax <- status, si <- magic,
+Driver/IFS/DOS/OS2/os2HostFs.asm:244:		cmp	ax, HIF_OK
+Driver/IFS/DOS/OS2/os2HostFs.asm:246:		cmp	si, HOSTFS_MAGIC
+Driver/IFS/DOS/OS2/os2HostFs.asm:248:		mov	ds:[hostFsGeneration], cx
+Driver/IFS/DOS/OS2/os2HostFs.asm:249:		mov	ds:[hostFsAvail], BB_TRUE
+Driver/IFS/DOS/OS2/os2HostFs.asm:255:		test	ds:[hostFsFuncMap][HOSTFS_LFN_FUNCTION shr 3], \
+Driver/IFS/DOS/OS2/os2HostFs.asm:256:			1 shl (HOSTFS_LFN_FUNCTION and 7)
+Driver/IFS/DOS/OS2/os2HostFs.asm:262:	; Have the HostIf library call us when host file changes are pending,
+Driver/IFS/DOS/OS2/os2HostFs.asm:265:		mov	ax, HIF_NOTIFY_FS_CHANGES
+Driver/IFS/DOS/OS2/os2HostFs.asm:266:		mov	cx, segment OS2HostFsChangesPending
+Driver/IFS/DOS/OS2/os2HostFs.asm:267:		mov	dx, offset OS2HostFsChangesPending
+Driver/IFS/DOS/OS2/os2HostFs.asm:268:		call	HostIfRegisterNotify
+Driver/IFS/DOS/OS2/os2HostFs.asm:269:		call	OS2HostFsChangesPending	; far: we're in Init
+Driver/IFS/DOS/OS2/os2HostFs.asm:273:OS2HostFsInit	endp
+Driver/IFS/DOS/OS2/os2HostFs.asm:277:		OS2HostFsGetDriveParams
+Driver/IFS/DOS/OS2/os2HostFs.asm:296:	identify under DOSBox (they end up as DRIVE_UNKNOWN). Missing
+Driver/IFS/DOS/OS2/os2HostFs.asm:306:OS2HostFsGetDriveParams	proc	near
+Driver/IFS/DOS/OS2/os2HostFs.asm:309:		tst	ds:[hostFsAvail]
+Driver/IFS/DOS/OS2/os2HostFs.asm:312:		mov	ax, HIF_FS_GET_DRIVE_INFO
+Driver/IFS/DOS/OS2/os2HostFs.asm:315:		call	HostIfCall		; ax <- status, si <- flags,
+Driver/IFS/DOS/OS2/os2HostFs.asm:317:		cmp	ax, HIF_OK
+Driver/IFS/DOS/OS2/os2HostFs.asm:322:		cmp	bx, HOSTFS_DRIVE_LOCAL
+Driver/IFS/DOS/OS2/os2HostFs.asm:324:		cmp	bx, HOSTFS_DRIVE_FAT
+Driver/IFS/DOS/OS2/os2HostFs.asm:345:OS2HostFsGetDriveParams	endp
+Driver/IFS/DOS/OS2/os2HostFs.asm:353:		OS2HostFsChangesPending
+Driver/IFS/DOS/OS2/os2HostFs.asm:357:CALLED BY:	HostIf library (HIF_NOTIFY_FS_CHANGES), on its process thread
+Driver/IFS/DOS/OS2/os2HostFs.asm:358:PASS:		ax	= HIF_NOTIFY_FS_CHANGES
+Driver/IFS/DOS/OS2/os2HostFs.asm:368:	files to DOSBox's directory cache, so DOS can see them at all.
+Driver/IFS/DOS/OS2/os2HostFs.asm:369:	When changes become pending it sends HIF_NOTIFY_FS_CHANGES; we
+Driver/IFS/DOS/OS2/os2HostFs.asm:373:OS2HostFsChangesPending proc far
+Driver/IFS/DOS/OS2/os2HostFs.asm:374:		call	OS2HostFsPollChanges
+Driver/IFS/DOS/OS2/os2HostFs.asm:376:OS2HostFsChangesPending endp
+Driver/IFS/DOS/OS2/os2HostFs.asm:380:		OS2HostFsPollChanges
+Driver/IFS/DOS/OS2/os2HostFs.asm:385:CALLED BY:	OS2HostFsInit, OS2HostFsChangesPending
+Driver/IFS/DOS/OS2/os2HostFs.asm:391:OS2HostFsPollChanges proc near
+Driver/IFS/DOS/OS2/os2HostFs.asm:396:		mov	ax, HIF_FS_POLL_CHANGES
+Driver/IFS/DOS/OS2/os2HostFs.asm:401:		call	HostIfCall		; ax <- HIF_OK if a change:
+Driver/IFS/DOS/OS2/os2HostFs.asm:406:	; it yet; it's a fixed DOSBox drive, so nothing is asked).
+Driver/IFS/DOS/OS2/os2HostFs.asm:421:OS2HostFsPollChanges endp
+Driver/IFS/DOS/OS2/os2HostFs.asm:425:		OS2HostFsShutdown
+Driver/IFS/DOS/OS2/os2HostFs.asm:435:OS2HostFsShutdown proc	near
+Driver/IFS/DOS/OS2/os2HostFs.asm:439:		tst	ds:[hostFsAvail]
+Driver/IFS/DOS/OS2/os2HostFs.asm:441:		mov	ax, HIF_NOTIFY_FS_CHANGES
+Driver/IFS/DOS/OS2/os2HostFs.asm:442:		mov	cx, segment OS2HostFsChangesPending
+Driver/IFS/DOS/OS2/os2HostFs.asm:443:		mov	dx, offset OS2HostFsChangesPending
+Driver/IFS/DOS/OS2/os2HostFs.asm:444:		call	HostIfUnregisterNotify
+Driver/IFS/DOS/OS2/os2HostFs.asm:448:OS2HostFsShutdown endp
+Driver/IFS/DOS/OS2/os2InitExit.asm:97:	; Enable the BASEBOX host FS fast path if we're running under it.
+Driver/IFS/DOS/OS2/os2InitExit.asm:100:		call	OS2HostFsInit
+Driver/IFS/DOS/OS2/os2InitExit.asm:320:	; Under BASEBOX, host directory mounts and FAT images are classified
+Driver/IFS/DOS/OS2/os2InitExit.asm:323:		call	OS2HostFsGetDriveParams
+Driver/IFS/DOS/OS2/os2InitExit.asm:941:		call	OS2HostFsShutdown	; host change notifications
+Driver/IFS/DOS/OS2/os2Interface.def:74:include dosLfn.def		; long file name API (BASEBOX fast path)
+Driver/IFS/DOS/OS2/os2Lfn.asm:5:MODULE:		OS/2 (DOSBox/BASEBOX) IFS Driver
+Driver/IFS/DOS/OS2/os2Lfn.asm:17:    INT OS2LfnOptions		HIF_FS_ENABLE options for long file names
+Driver/IFS/DOS/OS2/os2Lfn.asm:26:	1. the pcgeos-basebox host (HIF_API_FS version 2, see
+Driver/IFS/DOS/OS2/os2Lfn.asm:27:	   os2HostFs.asm), with names in the GEOS character set;
+Driver/IFS/DOS/OS2/os2Lfn.asm:28:	2. DOS itself, when it offers the LFN API (dosemu2, DOSBox-X with
+Driver/IFS/DOS/OS2/os2Lfn.asm:104:	; Some LFN implementations (DOSBox-X) also write classic search data
+Driver/IFS/DOS/OS2/os2Lfn.asm:446:	DOSBox-X's LFN finds write classic search data into the current
+Driver/IFS/DOS/OS2/os2Lfn.asm:451:	(DOSBox-X also takes an entry of the program's JFT for every open
+Driver/IFS/DOS/OS2/os2Lfn.asm:583:SYNOPSIS:	Options for HIF_FS_ENABLE regarding long file names.
+Driver/IFS/DOS/OS2/os2Lfn.asm:585:CALLED BY:	OS2HostFsInit
+Driver/IFS/DOS/OS2/os2Lfn.asm:586:PASS:		ax	= HIF_API_FS version of the host
+Driver/IFS/DOS/OS2/os2Lfn.asm:588:RETURN:		di	= options, with HOSTFS_OPT_LFN if the host offers
+Driver/IFS/DOS/OS2/os2Lfn.asm:598:		cmp	ax, HOSTFS_API_VERSION_LFN
+Driver/IFS/DOS/OS2/os2Lfn.asm:602:		ornf	di, HOSTFS_OPT_LFN
+Driver/IFS/DOS/OS2/os2Lfn.asm:645:		when the BASEBOX host doesn't provide long file names.
+Driver/IFS/DOS/OS2/os2Lfn.asm:647:CALLED BY:	OS2Init, after OS2HostFsInit
+Driver/IFS/DOS/OS2/os2Manager.asm:32:_LFN		equ	TRUE	; long file names: from the BASEBOX host when it
+Driver/IFS/DOS/OS2/os2Manager.asm:35:HOST_FS_FASTPATH equ	TRUE	; use the BASEBOX host FS fast path when
+Driver/IFS/DOS/OS2/os2Manager.asm:36:				;  running under pcgeos-basebox
+Driver/IFS/DOS/OS2/os2Manager.asm:41:include hostif.def		; HostIf library: talking to BASEBOX
+Driver/IFS/DOS/OS2/os2Manager.asm:81:include os2HostFs.asm		; BASEBOX host file system fast path
+Driver/IFS/DOS/OS2/os2Variable.def:58:hostFsAvail	BooleanByte	BB_FALSE ; TRUE if the BASEBOX FS fast path
+Driver/IFS/DOS/OS2/os2Variable.def:60:hostFsGeneration word	0		; host drive table generation at init
+Driver/IFS/DOS/OS2/os2Variable.def:61:hostFsVersion	word	0		; HIF_API_FS version of the host
+Driver/IFS/DOS/OS2/os2Variable.def:62:hostFsFuncMap	byte	HOSTFS_FUNC_MAP_SIZE dup(0)
+Driver/IFS/DOS/OS2/os2Variable.def:65:					;  HIF_FS_ENABLE
+Driver/IFS/HostFS/hostfs.gp:7:# FILE:		hostfs.gp
+Driver/IFS/HostFS/hostfs.gp:10:#	Host file system driver for pcgeos-basebox: serves a host directory
+Driver/IFS/HostFS/hostfs.gp:11:#	as a live, writable GEOS drive through the BASEBOX host interface.
+Driver/IFS/HostFS/hostfs.gp:15:name hostfs.ifsd
+Driver/IFS/HostFS/hostfs.gp:18:library hostif
+Driver/IFS/HostFS/hostfsCall.asm:7:FILE:		hostfsCall.asm
+Driver/IFS/HostFS/hostfsCall.asm:12:    INT	HostFsInitFrame		Clear a frame and set its function
+Driver/IFS/HostFS/hostfsCall.asm:13:    INT	HostFsCallFrame		Have the host execute a frame
+Driver/IFS/HostFS/hostfsCall.asm:14:    INT	HostFsCurDirId		ID of the thread's current directory
+Driver/IFS/HostFS/hostfsCall.asm:15:    INT	HostFsFindDrive		Our table entry for a DriveStatusEntry
+Driver/IFS/HostFS/hostfsCall.asm:16:    INT	HostFsPrepDisk		Store disk context in a frame
+Driver/IFS/HostFS/hostfsCall.asm:17:    INT	HostFsPrepPath		Store a path and its context in a frame
+Driver/IFS/HostFS/hostfsCall.asm:18:    INT	HostFsSendNotifications	Generate the notifications a frame asks for
+Driver/IFS/HostFS/hostfsCall.asm:19:    INT	HostFsNotifyOpenClose	FCNT_OPEN / FCNT_CLOSE, if enabled
+Driver/IFS/HostFS/hostfsCall.asm:24:	A request is a HostFsFrame on the caller's stack. Callers do:
+Driver/IFS/HostFS/hostfsCall.asm:27:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsCall.asm:29:		call	HostFsCallFrame		; carry/ax = result
+Driver/IFS/HostFS/hostfsCall.asm:37:		HostFsInitFrame
+Driver/IFS/HostFS/hostfsCall.asm:42:PASS:		ss:di	= HostFsFrame
+Driver/IFS/HostFS/hostfsCall.asm:43:		ax	= HostFsFunction
+Driver/IFS/HostFS/hostfsCall.asm:48:HostFsInitFrame	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:53:		mov	cx, size HostFsFrame
+Driver/IFS/HostFS/hostfsCall.asm:60:HostFsInitFrame	endp
+Driver/IFS/HostFS/hostfsCall.asm:64:		HostFsCallFrame
+Driver/IFS/HostFS/hostfsCall.asm:69:PASS:		ss:di	= HostFsFrame, inputs filled in
+Driver/IFS/HostFS/hostfsCall.asm:76:HostFsCallFrame	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:80:		mov	dx, size HostFsFrame
+Driver/IFS/HostFS/hostfsCall.asm:81:		mov	ax, HIF_HOSTFS_CALL
+Driver/IFS/HostFS/hostfsCall.asm:83:		call	HostIfCall		; serialized by the library
+Driver/IFS/HostFS/hostfsCall.asm:97:HostFsCallFrame	endp
+Driver/IFS/HostFS/hostfsCall.asm:101:		HostFsCurDirId
+Driver/IFS/HostFS/hostfsCall.asm:114:HostFsCurDirId	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:121:		mov	ax, ({HostFsPathPrivate}ds:[FP_private]).HFPP_dirId.low
+Driver/IFS/HostFS/hostfsCall.asm:122:		mov	dx, ({HostFsPathPrivate}ds:[FP_private]).HFPP_dirId.high
+Driver/IFS/HostFS/hostfsCall.asm:126:HostFsCurDirId	endp
+Driver/IFS/HostFS/hostfsCall.asm:130:		HostFsPrepDisk
+Driver/IFS/HostFS/hostfsCall.asm:136:PASS:		ss:di	= HostFsFrame
+Driver/IFS/HostFS/hostfsCall.asm:143:HostFsPrepDisk	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:151:		call	HostFsFindDrive		; ds:bx <- our entry
+Driver/IFS/HostFS/hostfsCall.asm:159:HostFsPrepDisk	endp
+Driver/IFS/HostFS/hostfsCall.asm:163:		HostFsFindDrive
+Driver/IFS/HostFS/hostfsCall.asm:170:			ds:bx	= HostFsDrive
+Driver/IFS/HostFS/hostfsCall.asm:175:HostFsFindDrive	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:180:		mov	bx, offset hostfsDrives
+Driver/IFS/HostFS/hostfsCall.asm:181:		mov	cx, HOSTFS_MAX_DRIVES
+Driver/IFS/HostFS/hostfsCall.asm:188:		add	bx, size HostFsDrive
+Driver/IFS/HostFS/hostfsCall.asm:197:HostFsFindDrive	endp
+Driver/IFS/HostFS/hostfsCall.asm:201:		HostFsPrepPath
+Driver/IFS/HostFS/hostfsCall.asm:206:PASS:		ss:di	= HostFsFrame
+Driver/IFS/HostFS/hostfsCall.asm:215:HostFsPrepPath	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:220:		call	HostFsPrepDisk
+Driver/IFS/HostFS/hostfsCall.asm:223:		call	HostFsCurDirId		; dx:ax <- dir, cx <- path info
+Driver/IFS/HostFS/hostfsCall.asm:233:HostFsPrepPath	endp
+Driver/IFS/HostFS/hostfsCall.asm:237:		HostFsSendNotifications
+Driver/IFS/HostFS/hostfsCall.asm:241:CALLED BY:	INTERNAL, after a successful HostFsCallFrame
+Driver/IFS/HostFS/hostfsCall.asm:242:PASS:		ss:di	= HostFsFrame (HFF_disk set by HostFsPrepDisk)
+Driver/IFS/HostFS/hostfsCall.asm:247:HostFsSendNotifications	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:274:HostFsSendNotifications	endp
+Driver/IFS/HostFS/hostfsCall.asm:278:		HostFsNotifyOpenClose
+Driver/IFS/HostFS/hostfsCall.asm:282:CALLED BY:	HostFSAllocOp, HostFSHandleOp
+Driver/IFS/HostFS/hostfsCall.asm:290:HostFsNotifyOpenClose	proc	near
+Driver/IFS/HostFS/hostfsCall.asm:301:HostFsNotifyOpenClose	endp
+Driver/IFS/HostFS/hostfsConstant.def:7:FILE:		hostfsConstant.def
+Driver/IFS/HostFS/hostfsConstant.def:12:	The host interface protocol must match src/geos/geoshost_hostfs.h
+Driver/IFS/HostFS/hostfsConstant.def:13:	in pcgeos-basebox.
+Driver/IFS/HostFS/hostfsConstant.def:21:; We talk to the host through the HostIf library (HostIfDetect, HostIfCall)
+Driver/IFS/HostFS/hostfsConstant.def:22:; with the commands HIF_HOSTFS_INIT, HIF_HOSTFS_MOUNT and HIF_HOSTFS_CALL
+Driver/IFS/HostFS/hostfsConstant.def:23:; of HIF_API_HOSTFS (hostif.def):
+Driver/IFS/HostFS/hostfsConstant.def:25:;	HIF_HOSTFS_INIT		-> ax = HIF_OK, si = HOSTFS_MAGIC
+Driver/IFS/HostFS/hostfsConstant.def:27:;	HIF_HOSTFS_MOUNT	bx:cx = "NAME=HOST PATH",
+Driver/IFS/HostFS/hostfsConstant.def:29:;				-> ax = HIF_OK, si = volume number,
+Driver/IFS/HostFS/hostfsConstant.def:31:;	HIF_HOSTFS_CALL		bx:cx = HostFsFrame, dx = size
+Driver/IFS/HostFS/hostfsConstant.def:32:;				-> ax = HIF_OK, results in the frame
+Driver/IFS/HostFS/hostfsConstant.def:34:HOSTFS_API_VERSION	equ	1
+Driver/IFS/HostFS/hostfsConstant.def:36:HOSTFS_MAGIC		equ	4648h	; 'HF'
+Driver/IFS/HostFS/hostfsConstant.def:41:HostFsFunction	etype	word
+Driver/IFS/HostFS/hostfsConstant.def:43:    HFF_CUR_PATH_SET	enum	HostFsFunction, 1	; -> cx:dx = dir ID
+Driver/IFS/HostFS/hostfsConstant.def:44:    HFF_OPEN		enum	HostFsFunction		; al = access
+Driver/IFS/HostFS/hostfsConstant.def:47:    HFF_CREATE		enum	HostFsFunction		; al = access,
+Driver/IFS/HostFS/hostfsConstant.def:50:    HFF_CREATE_DIR	enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:51:    HFF_DELETE_DIR	enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:52:    HFF_DELETE_FILE	enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:53:    HFF_RENAME		enum	HostFsFunction		; bx:cx = new name
+Driver/IFS/HostFS/hostfsConstant.def:54:    HFF_MOVE		enum	HostFsFunction		; HFF_aux = dest path,
+Driver/IFS/HostFS/hostfsConstant.def:56:    HFF_GET_ATTRS	enum	HostFsFunction		; -> cx = FileAttrs
+Driver/IFS/HostFS/hostfsConstant.def:57:    HFF_SET_ATTRS	enum	HostFsFunction		; cx = FileAttrs
+Driver/IFS/HostFS/hostfsConstant.def:58:    HFF_PATH_GET_EXT	enum	HostFsFunction		; ax = attr,
+Driver/IFS/HostFS/hostfsConstant.def:61:    HFF_PATH_SET_EXT	enum	HostFsFunction		; (same)
+Driver/IFS/HostFS/hostfsConstant.def:62:    HFF_PATH_GET_ALL_SIZE enum	HostFsFunction		; -> ax = bytes,
+Driver/IFS/HostFS/hostfsConstant.def:64:    HFF_PATH_GET_ALL_FILL enum	HostFsFunction		; es = block
+Driver/IFS/HostFS/hostfsConstant.def:67:    HFF_READ		enum	HostFsFunction, 32	; ds:dx, cx -> ax
+Driver/IFS/HostFS/hostfsConstant.def:68:    HFF_WRITE		enum	HostFsFunction		; ds:dx, cx -> ax
+Driver/IFS/HostFS/hostfsConstant.def:69:    HFF_POSITION	enum	HostFsFunction		; al, cx:dx -> dx:ax
+Driver/IFS/HostFS/hostfsConstant.def:70:    HFF_TRUNCATE	enum	HostFsFunction		; cx:dx
+Driver/IFS/HostFS/hostfsConstant.def:71:    HFF_COMMIT		enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:72:    HFF_GET_DATE_TIME	enum	HostFsFunction		; -> cx, dx
+Driver/IFS/HostFS/hostfsConstant.def:73:    HFF_SET_DATE_TIME	enum	HostFsFunction		; cx, dx
+Driver/IFS/HostFS/hostfsConstant.def:74:    HFF_FILE_SIZE	enum	HostFsFunction		; -> dx:ax
+Driver/IFS/HostFS/hostfsConstant.def:75:    HFF_ADD_REFERENCE	enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:76:    HFF_CHECK_DIRTY	enum	HostFsFunction		; -> ax
+Driver/IFS/HostFS/hostfsConstant.def:77:    HFF_CLOSE		enum	HostFsFunction		; -> ax = closed,
+Driver/IFS/HostFS/hostfsConstant.def:79:    HFF_GET_FILE_ID	enum	HostFsFunction		; -> cx:dx
+Driver/IFS/HostFS/hostfsConstant.def:80:    HFF_CHECK_NATIVE	enum	HostFsFunction		; ch -> ax
+Driver/IFS/HostFS/hostfsConstant.def:81:    HFF_HANDLE_GET_EXT	enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:82:    HFF_HANDLE_SET_EXT	enum	HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:83:    HFF_HANDLE_GET_ALL_SIZE enum HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:84:    HFF_HANDLE_GET_ALL_FILL enum HostFsFunction
+Driver/IFS/HostFS/hostfsConstant.def:87:    HFF_ENUM_BEGIN	enum	HostFsFunction, 64	; -> ax = enum handle
+Driver/IFS/HostFS/hostfsConstant.def:88:    HFF_ENUM_NEXT	enum	HostFsFunction		; ax, ds = FECD
+Driver/IFS/HostFS/hostfsConstant.def:89:    HFF_ENUM_END	enum	HostFsFunction		; ax
+Driver/IFS/HostFS/hostfsConstant.def:92:    HFF_DISK_INFO	enum	HostFsFunction, 80	; -> dx:ax = free,
+Driver/IFS/HostFS/hostfsConstant.def:94:    HFF_POLL_CHANGES	enum	HostFsFunction		; -> next change made
+Driver/IFS/HostFS/hostfsConstant.def:102:; which registers matter depends on the function (see HostFsFunction).
+Driver/IFS/HostFS/hostfsConstant.def:104:HostFsFrame	struct
+Driver/IFS/HostFS/hostfsConstant.def:105:    HFF_func		HostFsFunction	; what to do
+Driver/IFS/HostFS/hostfsConstant.def:133:HostFsFrame	ends
+Driver/IFS/HostFS/hostfsConstant.def:142:HostFsPathPrivate	struct
+Driver/IFS/HostFS/hostfsConstant.def:144:HostFsPathPrivate	ends
+Driver/IFS/HostFS/hostfsConstant.def:157:HOSTFS_DRIVE_STATUS	equ	mask DES_LOCAL_ONLY or mask DS_PRESENT or \
+Driver/IFS/HostFS/hostfsConstant.def:162:;	[hostfs]
+Driver/IFS/HostFS/hostfsConstant.def:168:HOSTFS_MAX_DRIVES	equ	8		; must match the host
+Driver/IFS/HostFS/hostfsConstant.def:170:HostFsDrive	struct
+Driver/IFS/HostFS/hostfsConstant.def:177:HostFsDrive	ends
+Driver/IFS/HostFS/hostfsDisk.asm:7:FILE:		hostfsDisk.asm
+Driver/IFS/HostFS/hostfsDisk.asm:12:    EXT	HostFSDiskID		DR_FS_DISK_ID
+Driver/IFS/HostFS/hostfsDisk.asm:13:    EXT	HostFSDiskInit		DR_FS_DISK_INIT
+Driver/IFS/HostFS/hostfsDisk.asm:14:    EXT	HostFSDiskInfo		DR_FS_DISK_INFO
+Driver/IFS/HostFS/hostfsDisk.asm:15:    EXT	HostFSDiskFindFree	DR_FS_DISK_FIND_FREE
+Driver/IFS/HostFS/hostfsDisk.asm:16:    EXT	HostFSDiskSave		DR_FS_DISK_SAVE
+Driver/IFS/HostFS/hostfsDisk.asm:17:    INT	HostFsGetVolumeName	Copy the volume name
+Driver/IFS/HostFS/hostfsDisk.asm:27:		HostFsGetVolumeName
+Driver/IFS/HostFS/hostfsDisk.asm:32:CALLED BY:	HostFSDiskInit, HostFSDiskInfo
+Driver/IFS/HostFS/hostfsDisk.asm:39:HostFsGetVolumeName proc near
+Driver/IFS/HostFS/hostfsDisk.asm:42:		call	HostFsFindDrive		; ds:bx <- our entry
+Driver/IFS/HostFS/hostfsDisk.asm:60:HostFsGetVolumeName endp
+Driver/IFS/HostFS/hostfsDisk.asm:66:		HostFSDiskID
+Driver/IFS/HostFS/hostfsDisk.asm:80:HostFSDiskID	proc	far
+Driver/IFS/HostFS/hostfsDisk.asm:84:		call	HostFsFindDrive		; ds:bx <- our entry
+Driver/IFS/HostFS/hostfsDisk.asm:94:HostFSDiskID	endp
+Driver/IFS/HostFS/hostfsDisk.asm:98:		HostFSDiskInit
+Driver/IFS/HostFS/hostfsDisk.asm:108:HostFSDiskInit	proc	far
+Driver/IFS/HostFS/hostfsDisk.asm:113:		call	HostFsGetVolumeName
+Driver/IFS/HostFS/hostfsDisk.asm:117:HostFSDiskInit	endp
+Driver/IFS/HostFS/hostfsDisk.asm:121:		HostFSDiskInfo
+Driver/IFS/HostFS/hostfsDisk.asm:132:HostFSDiskInfo	proc	far
+Driver/IFS/HostFS/hostfsDisk.asm:133:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsDisk.asm:139:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsDisk.asm:140:		call	HostFsPrepDisk
+Driver/IFS/HostFS/hostfsDisk.asm:143:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsDisk.asm:158:		call	HostFsGetVolumeName
+Driver/IFS/HostFS/hostfsDisk.asm:164:HostFSDiskInfo	endp
+Driver/IFS/HostFS/hostfsDisk.asm:168:		HostFSDiskFindFree
+Driver/IFS/HostFS/hostfsDisk.asm:179:HostFSDiskFindFree proc	far
+Driver/IFS/HostFS/hostfsDisk.asm:180:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsDisk.asm:185:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsDisk.asm:186:		call	HostFsPrepDisk
+Driver/IFS/HostFS/hostfsDisk.asm:187:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsDisk.asm:194:HostFSDiskFindFree endp
+Driver/IFS/HostFS/hostfsDisk.asm:198:		HostFSDiskSave
+Driver/IFS/HostFS/hostfsDisk.asm:207:HostFSDiskSave	proc	far
+Driver/IFS/HostFS/hostfsDisk.asm:210:HostFSDiskSave	endp
+Driver/IFS/HostFS/hostfsEntry.asm:7:FILE:		hostfsEntry.asm
+Driver/IFS/HostFS/hostfsEntry.asm:12:    GLB	HostFSStrategy		Entry point
+Driver/IFS/HostFS/hostfsEntry.asm:13:    INT	HostFSEntryCallFunction	Call a routine from the function table
+Driver/IFS/HostFS/hostfsEntry.asm:14:    EXT	HostFSDoNothing		Successful no-op
+Driver/IFS/HostFS/hostfsEntry.asm:15:    EXT	HostFSUnsupported	Unsupported function
+Driver/IFS/HostFS/hostfsEntry.asm:16:    EXT	HostFSTestDevice	Device is always present
+Driver/IFS/HostFS/hostfsEntry.asm:27:	    <HostFSStrategy>,		; DIS_strategy, all else default.
+Driver/IFS/HostFS/hostfsEntry.asm:51:DefFSFunction HostFSInit,		DR_INIT
+Driver/IFS/HostFS/hostfsEntry.asm:52:DefFSFunction HostFSExit,		DR_EXIT
+Driver/IFS/HostFS/hostfsEntry.asm:53:DefFSFunction HostFSDoNothing,		DR_SUSPEND
+Driver/IFS/HostFS/hostfsEntry.asm:54:DefFSFunction HostFSDoNothing,		DR_UNSUSPEND
+Driver/IFS/HostFS/hostfsEntry.asm:55:DefFSFunction HostFSTestDevice,		DRE_TEST_DEVICE
+Driver/IFS/HostFS/hostfsEntry.asm:56:DefFSFunction HostFSDoNothing,		DRE_SET_DEVICE
+Driver/IFS/HostFS/hostfsEntry.asm:57:DefFSFunction HostFSDiskID,		DR_FS_DISK_ID
+Driver/IFS/HostFS/hostfsEntry.asm:58:DefFSFunction HostFSDiskInit,		DR_FS_DISK_INIT
+Driver/IFS/HostFS/hostfsEntry.asm:59:DefFSFunction HostFSDoNothing,		DR_FS_DISK_LOCK
+Driver/IFS/HostFS/hostfsEntry.asm:60:DefFSFunction HostFSDoNothing,		DR_FS_DISK_UNLOCK
+Driver/IFS/HostFS/hostfsEntry.asm:61:DefFSFunction HostFSUnsupported,	DR_FS_DISK_FORMAT
+Driver/IFS/HostFS/hostfsEntry.asm:62:DefFSFunction HostFSDiskFindFree,	DR_FS_DISK_FIND_FREE
+Driver/IFS/HostFS/hostfsEntry.asm:63:DefFSFunction HostFSDiskInfo,		DR_FS_DISK_INFO
+Driver/IFS/HostFS/hostfsEntry.asm:64:DefFSFunction HostFSUnsupported,	DR_FS_DISK_RENAME
+Driver/IFS/HostFS/hostfsEntry.asm:65:DefFSFunction HostFSUnsupported,	DR_FS_DISK_COPY
+Driver/IFS/HostFS/hostfsEntry.asm:66:DefFSFunction HostFSDiskSave,		DR_FS_DISK_SAVE
+Driver/IFS/HostFS/hostfsEntry.asm:67:DefFSFunction HostFSDoNothing,		DR_FS_DISK_RESTORE
+Driver/IFS/HostFS/hostfsEntry.asm:68:DefFSFunction HostFSDoNothing,		DR_FS_CHECK_NET_PATH
+Driver/IFS/HostFS/hostfsEntry.asm:69:DefFSFunction HostFSCurPathSet,		DR_FS_CUR_PATH_SET
+Driver/IFS/HostFS/hostfsEntry.asm:70:DefFSFunction HostFSCurPathGetID,	DR_FS_CUR_PATH_GET_ID
+Driver/IFS/HostFS/hostfsEntry.asm:71:DefFSFunction HostFSDoNothing,		DR_FS_CUR_PATH_DELETE
+Driver/IFS/HostFS/hostfsEntry.asm:72:DefFSFunction HostFSDoNothing,		DR_FS_CUR_PATH_COPY
+Driver/IFS/HostFS/hostfsEntry.asm:73:DefFSFunction HostFSHandleOp,		DR_FS_HANDLE_OP
+Driver/IFS/HostFS/hostfsEntry.asm:74:DefFSFunction HostFSAllocOp,		DR_FS_ALLOC_OP
+Driver/IFS/HostFS/hostfsEntry.asm:75:DefFSFunction HostFSPathOp,		DR_FS_PATH_OP
+Driver/IFS/HostFS/hostfsEntry.asm:76:DefFSFunction HostFSCompareFiles,	DR_FS_COMPARE_FILES
+Driver/IFS/HostFS/hostfsEntry.asm:77:DefFSFunction HostFSFileEnum,		DR_FS_FILE_ENUM
+Driver/IFS/HostFS/hostfsEntry.asm:78:DefFSFunction HostFSDoNothing,		DR_FS_DRIVE_LOCK
+Driver/IFS/HostFS/hostfsEntry.asm:79:DefFSFunction HostFSDoNothing,		DR_FS_DRIVE_UNLOCK
+Driver/IFS/HostFS/hostfsEntry.asm:81:DefFSFunction HostFSDoNothing,		DR_FS_CONVERT_STRING
+Driver/IFS/HostFS/hostfsEntry.asm:87:		HostFSStrategy
+Driver/IFS/HostFS/hostfsEntry.asm:98:HostFSStrategy	proc	far
+Driver/IFS/HostFS/hostfsEntry.asm:105:		FALL_THRU_ECN	HostFSEntryCallFunction
+Driver/IFS/HostFS/hostfsEntry.asm:106:HostFSStrategy	endp
+Driver/IFS/HostFS/hostfsEntry.asm:110:		HostFSEntryCallFunction
+Driver/IFS/HostFS/hostfsEntry.asm:114:CALLED BY:	HostFSStrategy
+Driver/IFS/HostFS/hostfsEntry.asm:120:HostFSEntryCallFunction proc ecnear
+Driver/IFS/HostFS/hostfsEntry.asm:130:HostFSEntryCallFunction endp
+Driver/IFS/HostFS/hostfsEntry.asm:134:		HostFSDoNothing / HostFSUnsupported / HostFSTestDevice
+Driver/IFS/HostFS/hostfsEntry.asm:138:RETURN:		HostFSDoNothing:	carry clear
+Driver/IFS/HostFS/hostfsEntry.asm:139:		HostFSUnsupported:	carry set, ax = ERROR_UNSUPPORTED_FUNCTION
+Driver/IFS/HostFS/hostfsEntry.asm:140:		HostFSTestDevice:	carry clear, ax = DP_PRESENT
+Driver/IFS/HostFS/hostfsEntry.asm:144:HostFSDoNothing	proc	far
+Driver/IFS/HostFS/hostfsEntry.asm:147:HostFSDoNothing	endp
+Driver/IFS/HostFS/hostfsEntry.asm:149:HostFSUnsupported proc	far
+Driver/IFS/HostFS/hostfsEntry.asm:153:HostFSUnsupported endp
+Driver/IFS/HostFS/hostfsEntry.asm:155:HostFSTestDevice proc	far
+Driver/IFS/HostFS/hostfsEntry.asm:159:HostFSTestDevice endp
+Driver/IFS/HostFS/hostfsGeode.def:7:FILE:		hostfsGeode.def
+Driver/IFS/HostFS/hostfsGeode.def:40:UseLib	hostif.def			; HostIf library: talking to BASEBOX
+Driver/IFS/HostFS/hostfsIO.asm:7:FILE:		hostfsIO.asm
+Driver/IFS/HostFS/hostfsIO.asm:12:    EXT	HostFSHandleOp		DR_FS_HANDLE_OP
+Driver/IFS/HostFS/hostfsIO.asm:13:    EXT	HostFSCompareFiles	DR_FS_COMPARE_FILES
+Driver/IFS/HostFS/hostfsIO.asm:24:		HostFSHandleOp
+Driver/IFS/HostFS/hostfsIO.asm:42:HostFSHandleOp	proc	far
+Driver/IFS/HostFS/hostfsIO.asm:43:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsIO.asm:49:		call	HostFsInitFrame		; function set below
+Driver/IFS/HostFS/hostfsIO.asm:51:		call	HostFsPrepDisk
+Driver/IFS/HostFS/hostfsIO.asm:103:		call	HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:115:		call	HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:128:		call	HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:147:		call	HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:154:		call	HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:163:		call	HostFsNotifyOpenClose
+Driver/IFS/HostFS/hostfsIO.asm:171:		call	HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:200:		call	HostFsGetAllExtAttrs	; ax, cx <- block, count
+Driver/IFS/HostFS/hostfsIO.asm:210:HostFSHandleOp	endp
+Driver/IFS/HostFS/hostfsIO.asm:214:		HostFsHandleCall
+Driver/IFS/HostFS/hostfsIO.asm:219:CALLED BY:	HostFSHandleOp
+Driver/IFS/HostFS/hostfsIO.asm:220:PASS:		ax	= HostFsFunction
+Driver/IFS/HostFS/hostfsIO.asm:221:		ss:di	= HostFsFrame
+Driver/IFS/HostFS/hostfsIO.asm:227:HostFsHandleCall proc	near
+Driver/IFS/HostFS/hostfsIO.asm:231:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsIO.asm:233:		call	HostFsSendNotifications
+Driver/IFS/HostFS/hostfsIO.asm:237:HostFsHandleCall endp
+Driver/IFS/HostFS/hostfsIO.asm:241:		HostFSCompareFiles
+Driver/IFS/HostFS/hostfsIO.asm:256:HostFSCompareFiles proc	far
+Driver/IFS/HostFS/hostfsIO.asm:257:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsIO.asm:264:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsIO.asm:266:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsIO.asm:275:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsIO.asm:277:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsIO.asm:292:HostFSCompareFiles endp
+Driver/IFS/HostFS/hostfsInit.asm:7:FILE:		hostfsInit.asm
+Driver/IFS/HostFS/hostfsInit.asm:12:    EXT	HostFSInit		DR_INIT: find the host, register the drive
+Driver/IFS/HostFS/hostfsInit.asm:13:    EXT	HostFSExit		DR_EXIT
+Driver/IFS/HostFS/hostfsInit.asm:22:hostfsKeyStr	char	'hostfs', 0
+Driver/IFS/HostFS/hostfsInit.asm:27:		HostFSInit
+Driver/IFS/HostFS/hostfsInit.asm:30:SYNOPSIS:	Make sure we run under BASEBOX, register ourselves and
+Driver/IFS/HostFS/hostfsInit.asm:38:	HostIfDetect for HIF_API_HOSTFS: 0 on real hardware.
+Driver/IFS/HostFS/hostfsInit.asm:39:	HIF_HOSTFS_INIT drops anything mounted by a previous session.
+Driver/IFS/HostFS/hostfsInit.asm:40:	Then every line of [hostfs] drives = { NAME=HOST PATH ... } is
+Driver/IFS/HostFS/hostfsInit.asm:50:HostFSInit	proc	far
+Driver/IFS/HostFS/hostfsInit.asm:53:	; Is this BASEBOX, and does it have the host file system?
+Driver/IFS/HostFS/hostfsInit.asm:55:		mov	ax, HIF_API_HOSTFS
+Driver/IFS/HostFS/hostfsInit.asm:56:		call	HostIfDetect		; ax <- sub-API version, 0 if none
+Driver/IFS/HostFS/hostfsInit.asm:57:		cmp	ax, HOSTFS_API_VERSION
+Driver/IFS/HostFS/hostfsInit.asm:62:		mov	ax, HIF_HOSTFS_INIT
+Driver/IFS/HostFS/hostfsInit.asm:64:		call	HostIfCall
+Driver/IFS/HostFS/hostfsInit.asm:65:		cmp	ax, HIF_OK
+Driver/IFS/HostFS/hostfsInit.asm:67:		cmp	si, HOSTFS_MAGIC
+Driver/IFS/HostFS/hostfsInit.asm:72:		mov	cx, segment HostFSStrategy
+Driver/IFS/HostFS/hostfsInit.asm:73:		mov	dx, offset HostFSStrategy
+Driver/IFS/HostFS/hostfsInit.asm:79:		mov	ds:[hostfsFSD], dx
+Driver/IFS/HostFS/hostfsInit.asm:84:		mov	si, offset hostfsKeyStr	; ds:si <- category
+Driver/IFS/HostFS/hostfsInit.asm:87:		mov	ax, offset HostFSInitDriveCallback
+Driver/IFS/HostFS/hostfsInit.asm:96:	; Have the HostIf library call us when host file changes are pending.
+Driver/IFS/HostFS/hostfsInit.asm:98:		mov	ax, HIF_NOTIFY_HOSTFS_CHANGES
+Driver/IFS/HostFS/hostfsInit.asm:99:		mov	cx, segment HostFsChangesPending
+Driver/IFS/HostFS/hostfsInit.asm:100:		mov	dx, offset HostFsChangesPending
+Driver/IFS/HostFS/hostfsInit.asm:101:		call	HostIfRegisterNotify
+Driver/IFS/HostFS/hostfsInit.asm:109:		mov	dx, ds:[hostfsFSD]
+Driver/IFS/HostFS/hostfsInit.asm:114:HostFSInit	endp
+Driver/IFS/HostFS/hostfsInit.asm:118:		HostFSInitDriveCallback
+Driver/IFS/HostFS/hostfsInit.asm:121:SYNOPSIS:	Mount one line of [hostfs] drives and create its drive.
+Driver/IFS/HostFS/hostfsInit.asm:122:CALLED BY:	HostFSInit via InitFileEnumStringSection
+Driver/IFS/HostFS/hostfsInit.asm:131:HostFSInitDriveCallback proc far
+Driver/IFS/HostFS/hostfsInit.asm:132:		cmp	bx, HOSTFS_MAX_DRIVES
+Driver/IFS/HostFS/hostfsInit.asm:140:		mov	ax, size HostFsDrive
+Driver/IFS/HostFS/hostfsInit.asm:143:		add	di, offset hostfsDrives	; dgroup:di <- our entry
+Driver/IFS/HostFS/hostfsInit.asm:150:		mov	ax, HIF_HOSTFS_MOUNT
+Driver/IFS/HostFS/hostfsInit.asm:151:		call	HostIfCall		; si <- volume, cx:dx <- root ID
+Driver/IFS/HostFS/hostfsInit.asm:164:		mov	cx, HOSTFS_DRIVE_STATUS
+Driver/IFS/HostFS/hostfsInit.asm:165:		mov	dx, ds:[hostfsFSD]
+Driver/IFS/HostFS/hostfsInit.asm:183:HostFSInitDriveCallback endp
+Driver/IFS/HostFS/hostfsInit.asm:191:		HostFSExit
+Driver/IFS/HostFS/hostfsInit.asm:203:HostFSExit	proc	far
+Driver/IFS/HostFS/hostfsInit.asm:206:		mov	ax, HIF_NOTIFY_HOSTFS_CHANGES
+Driver/IFS/HostFS/hostfsInit.asm:207:		mov	cx, segment HostFsChangesPending
+Driver/IFS/HostFS/hostfsInit.asm:208:		mov	dx, offset HostFsChangesPending
+Driver/IFS/HostFS/hostfsInit.asm:209:		call	HostIfUnregisterNotify
+Driver/IFS/HostFS/hostfsInit.asm:213:HostFSExit	endp
+Driver/IFS/HostFS/hostfsManager.asm:7:FILE:		hostfsManager.asm
+Driver/IFS/HostFS/hostfsManager.asm:10:	Host file system driver for pcgeos-basebox.
+Driver/IFS/HostFS/hostfsManager.asm:14:	emulator as a HostFsFrame (port 38FFh, host interface sub-API 5);
+Driver/IFS/HostFS/hostfsManager.asm:25:		fs = hostfs.geo
+Driver/IFS/HostFS/hostfsManager.asm:27:		[hostfs]
+Driver/IFS/HostFS/hostfsManager.asm:34:	may be mounted (BASEBOX_GEOS_HOSTFS_ALLOW).
+Driver/IFS/HostFS/hostfsManager.asm:38:include	hostfsGeode.def
+Driver/IFS/HostFS/hostfsManager.asm:39:include	hostfsConstant.def
+Driver/IFS/HostFS/hostfsManager.asm:40:include	hostfsVariable.def
+Driver/IFS/HostFS/hostfsManager.asm:42:include	hostfsEntry.asm
+Driver/IFS/HostFS/hostfsManager.asm:43:include	hostfsCall.asm
+Driver/IFS/HostFS/hostfsManager.asm:44:include	hostfsInit.asm
+Driver/IFS/HostFS/hostfsManager.asm:45:include	hostfsDisk.asm
+Driver/IFS/HostFS/hostfsManager.asm:46:include	hostfsPath.asm
+Driver/IFS/HostFS/hostfsManager.asm:47:include	hostfsIO.asm
+Driver/IFS/HostFS/hostfsManager.asm:48:include	hostfsWatch.asm
+Driver/IFS/HostFS/hostfsPath.asm:7:FILE:		hostfsPath.asm
+Driver/IFS/HostFS/hostfsPath.asm:12:    EXT	HostFSCurPathSet	DR_FS_CUR_PATH_SET
+Driver/IFS/HostFS/hostfsPath.asm:13:    EXT	HostFSCurPathGetID	DR_FS_CUR_PATH_GET_ID
+Driver/IFS/HostFS/hostfsPath.asm:14:    EXT	HostFSAllocOp		DR_FS_ALLOC_OP (open, create)
+Driver/IFS/HostFS/hostfsPath.asm:15:    EXT	HostFSPathOp		DR_FS_PATH_OP
+Driver/IFS/HostFS/hostfsPath.asm:16:    EXT	HostFSFileEnum		DR_FS_FILE_ENUM
+Driver/IFS/HostFS/hostfsPath.asm:17:    INT	HostFsGetAllExtAttrs	Two-phase FSPOF/FSHOF_GET_ALL_EXT_ATTRIBUTES
+Driver/IFS/HostFS/hostfsPath.asm:27:		HostFSCurPathSet
+Driver/IFS/HostFS/hostfsPath.asm:46:HostFSCurPathSet proc	far
+Driver/IFS/HostFS/hostfsPath.asm:47:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsPath.asm:52:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsPath.asm:53:		call	HostFsPrepPath
+Driver/IFS/HostFS/hostfsPath.asm:54:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsPath.asm:64:		mov	cx, size FilePath + size HostFsPathPrivate
+Driver/IFS/HostFS/hostfsPath.asm:83:		mov	({HostFsPathPrivate}ds:[FP_private]).HFPP_dirId.low, ax
+Driver/IFS/HostFS/hostfsPath.asm:85:		mov	({HostFsPathPrivate}ds:[FP_private]).HFPP_dirId.high, ax
+Driver/IFS/HostFS/hostfsPath.asm:93:HostFSCurPathSet endp
+Driver/IFS/HostFS/hostfsPath.asm:97:		HostFSCurPathGetID
+Driver/IFS/HostFS/hostfsPath.asm:107:HostFSCurPathGetID proc	far
+Driver/IFS/HostFS/hostfsPath.asm:110:		call	HostFsCurDirId		; dx:ax <- ID, cx <- path info
+Driver/IFS/HostFS/hostfsPath.asm:115:HostFSCurPathGetID endp
+Driver/IFS/HostFS/hostfsPath.asm:119:		HostFSAllocOp
+Driver/IFS/HostFS/hostfsPath.asm:139:HostFSAllocOp	proc	far
+Driver/IFS/HostFS/hostfsPath.asm:140:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsPath.asm:151:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsPath.asm:156:		call	HostFsPrepPath
+Driver/IFS/HostFS/hostfsPath.asm:157:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsPath.asm:159:		call	HostFsSendNotifications	; FCNT_CREATE
+Driver/IFS/HostFS/hostfsPath.asm:164:		call	HostFsNotifyOpenClose
+Driver/IFS/HostFS/hostfsPath.asm:172:HostFSAllocOp	endp
+Driver/IFS/HostFS/hostfsPath.asm:176:		HostFsGetAllExtAttrs
+Driver/IFS/HostFS/hostfsPath.asm:180:CALLED BY:	HostFSPathOp, HostFSHandleOp
+Driver/IFS/HostFS/hostfsPath.asm:181:PASS:		ss:di	= HostFsFrame, prepared for the path or handle, with
+Driver/IFS/HostFS/hostfsPath.asm:193:HostFsGetAllExtAttrs proc near
+Driver/IFS/HostFS/hostfsPath.asm:194:		call	HostFsCallFrame		; size phase
+Driver/IFS/HostFS/hostfsPath.asm:203:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsPath.asm:221:HostFsGetAllExtAttrs endp
+Driver/IFS/HostFS/hostfsPath.asm:225:		HostFSPathOp
+Driver/IFS/HostFS/hostfsPath.asm:242:HostFSPathOp	proc	far
+Driver/IFS/HostFS/hostfsPath.asm:243:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsPath.asm:249:		call	HostFsInitFrame		; function set below
+Driver/IFS/HostFS/hostfsPath.asm:250:		call	HostFsPrepPath
+Driver/IFS/HostFS/hostfsPath.asm:265:pathOpFuncs	HostFsFunction	\
+Driver/IFS/HostFS/hostfsPath.asm:329:		call	HostFsCurDirId		; dx:ax <- dir, cx destroyed
+Driver/IFS/HostFS/hostfsPath.asm:345:		call	HostFsGetAllExtAttrs	; ax, cx <- block, count
+Driver/IFS/HostFS/hostfsPath.asm:360:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsPath.asm:363:		call	HostFsSendNotifications
+Driver/IFS/HostFS/hostfsPath.asm:372:HostFSPathOp	endp
+Driver/IFS/HostFS/hostfsPath.asm:376:		HostFSFileEnum
+Driver/IFS/HostFS/hostfsPath.asm:398:HostFSFileEnum	proc	far
+Driver/IFS/HostFS/hostfsPath.asm:399:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsPath.asm:413:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsPath.asm:414:		call	HostFsPrepDisk
+Driver/IFS/HostFS/hostfsPath.asm:415:		call	HostFsCurDirId		; dx:ax <- dir, cx <- path info
+Driver/IFS/HostFS/hostfsPath.asm:419:		call	HostFsCallFrame		; ax <- handle, or
+Driver/IFS/HostFS/hostfsPath.asm:434:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsPath.asm:459:		call	HostFsCallFrame
+Driver/IFS/HostFS/hostfsPath.asm:474:HostFSFileEnum	endp
+Driver/IFS/HostFS/hostfsVariable.def:7:FILE:		hostfsVariable.def
+Driver/IFS/HostFS/hostfsVariable.def:16:hostfsFSD	word			; offset of our FSDriver record
+Driver/IFS/HostFS/hostfsVariable.def:17:hostfsDrives	HostFsDrive HOSTFS_MAX_DRIVES dup(<>)
+Driver/IFS/HostFS/hostfsWatch.asm:7:FILE:		hostfsWatch.asm
+Driver/IFS/HostFS/hostfsWatch.asm:12:    EXT	HostFsChangesPending	Handler for HIF_NOTIFY_HOSTFS_CHANGES
+Driver/IFS/HostFS/hostfsWatch.asm:13:    INT	HostFsPollDrive		Notify about the changes on one drive
+Driver/IFS/HostFS/hostfsWatch.asm:21:	HIF_NOTIFY_HOSTFS_CHANGES; the HostIf library then calls
+Driver/IFS/HostFS/hostfsWatch.asm:22:	HostFsChangesPending on its process thread, which collects the
+Driver/IFS/HostFS/hostfsWatch.asm:31:		HostFsChangesPending
+Driver/IFS/HostFS/hostfsWatch.asm:35:CALLED BY:	HostIf library (HIF_NOTIFY_HOSTFS_CHANGES), on its process
+Driver/IFS/HostFS/hostfsWatch.asm:37:PASS:		ax	= HIF_NOTIFY_HOSTFS_CHANGES
+Driver/IFS/HostFS/hostfsWatch.asm:42:HostFsChangesPending proc far
+Driver/IFS/HostFS/hostfsWatch.asm:46:		mov	bx, offset hostfsDrives
+Driver/IFS/HostFS/hostfsWatch.asm:47:		mov	cx, HOSTFS_MAX_DRIVES
+Driver/IFS/HostFS/hostfsWatch.asm:53:		call	HostFsPollDrive
+Driver/IFS/HostFS/hostfsWatch.asm:55:		add	bx, size HostFsDrive
+Driver/IFS/HostFS/hostfsWatch.asm:59:HostFsChangesPending endp
+Driver/IFS/HostFS/hostfsWatch.asm:63:		HostFsPollDrive
+Driver/IFS/HostFS/hostfsWatch.asm:68:CALLED BY:	HostFsChangesPending
+Driver/IFS/HostFS/hostfsWatch.asm:69:PASS:		ds:bx	= HostFsDrive
+Driver/IFS/HostFS/hostfsWatch.asm:74:HostFsPollDrive	proc	near
+Driver/IFS/HostFS/hostfsWatch.asm:75:frame		local	HostFsFrame
+Driver/IFS/HostFS/hostfsWatch.asm:83:		call	HostFsInitFrame
+Driver/IFS/HostFS/hostfsWatch.asm:87:		call	HostFsCallFrame		; ERROR_NO_MORE_FILES when
+Driver/IFS/HostFS/hostfsWatch.asm:90:		call	HostFsSendNotifications
+Driver/IFS/HostFS/hostfsWatch.asm:95:HostFsPollDrive	endp
+Driver/IFS/HostFS/local.mk:1:# Host file system driver for pcgeos-basebox (live, read-write).
+Driver/IFS/HostFS/local.mk:4:# host directory (see src/geos/hostfs_volume.cpp in pcgeos-basebox).
+Driver/IFS/HostFS/local.mk:7:GEODE		= hostfs
+Driver/Mouse/ctmabs/ctmabs.asm:8:				Intended for the "Basebox" Dosbox derivat.
+Driver/Mouse/ctmabs/ctmabs.asm:79:	mouseNameTable	lptr.char	baseboxNativeMouse,
+Driver/Mouse/ctmabs/ctmabs.asm:83:	baseboxNativeMouse	chunk.char	'Basebox Mouse', 0
+Driver/Mouse/ctmabs/ctmabs.asm:87:			mask MEI_GENERIC or mask MEI_WHEEL,	; baseboxNativeMouse
+Driver/Mouse/ctmabs/ctmabs.asm:92:	mouseNameTable	lptr.char	baseboxPageMouse,
+Driver/Mouse/ctmabs/ctmabs.asm:93:					baseboxCursorMouse,
+Driver/Mouse/ctmabs/ctmabs.asm:98:	baseboxPageMouse	chunk.char	'Basebox Mouse (Wheel: Page Up/Down)', 0
+Driver/Mouse/ctmabs/ctmabs.asm:99:	baseboxCursorMouse	chunk.char	'Basebox Mouse (Wheel: Cursor Up/Down)', 0
+Driver/Mouse/ctmabs/ctmabs.asm:105:			mask MEI_GENERIC or mask MEI_WHEEL,	; baseboxPageMouse
+Driver/Mouse/ctmabs/ctmabs.asm:106:			mask MEI_GENERIC or mask MEI_WHEEL,	; baseboxCursorMouse
+Driver/Socket/EtherPKT/ethpktTransceive.asm:243:		This makes the driver work again with Dosemu2.
+Driver/Socket/HstTCPIP/hsttcpip.gp:8:# FILE:		hsttcpip.gp
+Driver/Socket/HstTCPIP/hsttcpip.gp:16:name		hsttcpip.drvr
+Driver/Socket/HstTCPIP/hsttcpip.gp:20:longname 	"Host TCP/IP Driver"
+Driver/Socket/HstTCPIP/hsttcpip.gp:29:library hostif
+Driver/Socket/HstTCPIP/hsttcpipManager.asm:77:UseLib	hostif.def
+Driver/Socket/HstTCPIP/tcpip.def:99:REQUIRED_HOSTIF_SOCKET_API	equ	2
+Driver/Socket/HstTCPIP/tcpipEntry.asm:430:		mov	ax, HIF_NC_RECV_NEXT_CLOSE	; get next receive close socket
+Driver/Socket/HstTCPIP/tcpipEntry.asm:431:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:471:		mov	ax, HIF_NC_NEXT_RECV_SIZE	; get recv buf size
+Driver/Socket/HstTCPIP/tcpipEntry.asm:472:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:517:		mov	ax, HIF_NC_RECV_NEXT		; get recv buf size
+Driver/Socket/HstTCPIP/tcpipEntry.asm:523:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:629:		mov	ax, HIF_API_SOCKET
+Driver/Socket/HstTCPIP/tcpipEntry.asm:630:		call	HostIfDetect
+Driver/Socket/HstTCPIP/tcpipEntry.asm:631:		cmp	ax, REQUIRED_HOSTIF_SOCKET_API
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1062:		mov	ax, HIF_NC_ALLOC_CONNECTION
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1063:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1281:		mov	ax, HIF_NC_CONNECT_REQUEST	; async connect
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1282:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1307:		mov	ax, HIF_NC_CONNECTED
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1308:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1512:		mov	ax, HIF_NC_DISCONNECT		; async disconnect
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1513:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1605:		mov	ax, HIF_NC_SEND_DATA
+Driver/Socket/HstTCPIP/tcpipEntry.asm:1610:		call	HostIfCall
+Driver/Socket/HstTCPIP/tcpipEntry.asm:2754:		mov	cx, 3			; HstTcpip, assume same size
+Driver/Socket/HstTCPIP/tcpipEntry.asm:4610:		mov	ax, HIF_NC_RESOLVE_ADDR		; resolve address
+Driver/Socket/HstTCPIP/tcpipEntry.asm:4613:		call	HostIfCall
+Driver/Video/VGAlike/VGA16/vga16.gp:28:library hostif
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:556:		mov	ax, HIF_API_VIDEO
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:557:		call	HostIfDetect
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:558:		mov	ss:[hostIfVersion], ax	; save it
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:560:		cmp	ax, REQUIRED_HOSTIF_VIDEO_API
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:768:		mov	bx, ss:[hostIfVersion] 	; mode number, clear memory
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:769:		cmp	bx, REQUIRED_HOSTIF_VIDEO_API
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:773:		mov	ax, HIF_GET_VIDEO_PARAMS
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:774:		call	HostIfCall
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:819:		mov	ax, HIF_SET_VIDEO_PARAMS
+Driver/Video/VGAlike/VGA16/vga16Admin.asm:820:		call	HostIfCall
+Driver/Video/VGAlike/VGA16/vga16Constant.def:40:REQUIRED_HOSTIF_VIDEO_API = 1       ; for host API integration, minimum
+Driver/Video/VGAlike/VGA16/vga16Manager.asm:35:include hostif.def
+Driver/Video/VGAlike/VGA16/vga16StringTab.asm:166:LocalDefString VGA72DPIString <"Basebox: 72 DPI 64K-color",0>
+Driver/Video/VGAlike/VGA16/vga16StringTab.asm:167:LocalDefString VGA96DPIString <"Basebox: 96 DPI 64K-color",0>
+Driver/Video/VGAlike/VGA16/vga16StringTab.asm:168:LocalDefString VGA120DPIString <"Basebox: 120 DPI 64K-color",0>
+Driver/Video/VGAlike/VGA16/vga16Variable.def:28:hostIfVersion	word			 	; detected host api version
+FORK-NOTES.md:26:  `COMPILE_OPTION_HOST_SERVICE_ONLY`, so every `SSL_*` call is forwarded to the emulator
+FORK-NOTES.md:27:  host through the host interface (`Library/HostIf`, port 38FFh). Without that host (86Box,
+FORK-NOTES.md:44:  option for basebox.
+FORK-NOTES.md:102:  SSLeay 0.9.0b tree and its basebox host-service path are gone). It is a replacement `ssl.lib`
+FORK-NOTES.md:127:  Still to do: remove the basebox-only `fs = hostfs.geo` / `hostif.geo` lines from the shipped
+Include/Internal/hostDosFs.def:10:	Constants of the BASEBOX host interface sub-API used by the DOS IFS
+Include/Internal/hostDosFs.def:11:	driver's fast path (HIF_API_FS, commands HIF_FS_* in hostif.def).
+Include/Internal/hostDosFs.def:12:	The driver talks to the host through the HostIf library
+Include/Internal/hostDosFs.def:13:	(HostIfDetect, HostIfCall); this file only holds what is specific
+Include/Internal/hostDosFs.def:14:	to this sub-API. Must match src/geos/geoshost_fs.h in pcgeos-basebox.
+Include/Internal/hostDosFs.def:20:HOSTFS_API_VERSION		equ	1	; minimum version for the fast path
+Include/Internal/hostDosFs.def:21:HOSTFS_API_VERSION_LFN		equ	2	; first version offering HOSTFS_OPT_LFN
+Include/Internal/hostDosFs.def:23:HOSTFS_MAGIC			equ	5346h	; 'FS', returned in si
+Include/Internal/hostDosFs.def:26:; HIF_FS_INT21 outcome, in bx (ax only carries the HostIf status)
+Include/Internal/hostDosFs.def:28:HOSTFS_NOT_EXECUTED		equ	0	; use a real INT 21h
+Include/Internal/hostDosFs.def:29:HOSTFS_EXECUTED			equ	1	; done, results in the frame
+Include/Internal/hostDosFs.def:31:HOSTFS_FUNC_MAP_SIZE		equ	32	; 256 bits, one per AH value
+Include/Internal/hostDosFs.def:34:; HIF_FS_ENABLE options (passed in di)
+Include/Internal/hostDosFs.def:36:HOSTFS_OPT_DRIVE_NOTIFY		equ	0001h	; deliver HIF_NOTIFY_DRIVE_CHANGE
+Include/Internal/hostDosFs.def:37:HOSTFS_OPT_FILE_NOTIFY		equ	0002h	; watch for host file changes
+Include/Internal/hostDosFs.def:38:HOSTFS_OPT_LFN			equ	0004h	; long file names (version 2)
+Include/Internal/hostDosFs.def:41:; Long file names (HOSTFS_OPT_LFN, see src/geos/geoshost_fs.h for the full
+Include/Internal/hostDosFs.def:42:; protocol). Ask for it only if HostIfDetect reports at least
+Include/Internal/hostDosFs.def:43:; HOSTFS_API_VERSION_LFN and GEOS.INI [os2] lfn is not false. LFN is in
+Include/Internal/hostDosFs.def:44:; effect only if the host then sets the bit for HOSTFS_LFN_FUNCTION in the
+Include/Internal/hostDosFs.def:47:; For these the host never answers HOSTFS_NOT_EXECUTED (a real INT 21h
+Include/Internal/hostDosFs.def:48:; has no LFN support under BASEBOX): it executes or fails the call.
+Include/Internal/hostDosFs.def:54:; HOSTFS_LFN_GEOS_NAME_MAX characters (hostfs naming rules).
+Include/Internal/hostDosFs.def:56:HOSTFS_LFN_FUNCTION		equ	71h	; AH of all LFN calls
+Include/Internal/hostDosFs.def:57:HOSTFS_LFN_MAX_PATH		equ	260	; incl. drive and null
+Include/Internal/hostDosFs.def:58:HOSTFS_LFN_GEOS_NAME_MAX	equ	32	; = FILE_LONGNAME_LENGTH
+Include/Internal/hostDosFs.def:59:HOSTFS_LFN_FIND_DATA_SIZE	equ	318	; size Win32FindData (OEM)
+Include/Internal/hostDosFs.def:60:HOSTFS_LFN_VOLUME_FLAGS		equ	4006h	; 71A0 flags for LFN drives
+Include/Internal/hostDosFs.def:63:; Drive kinds returned by HIF_FS_GET_DRIVE_INFO (DOSBox DosDriveType)
+Include/Internal/hostDosFs.def:65:HOSTFS_DRIVE_UNKNOWN		equ	0
+Include/Internal/hostDosFs.def:66:HOSTFS_DRIVE_LOCAL		equ	1	; host directory mount
+Include/Internal/hostDosFs.def:67:HOSTFS_DRIVE_CDROM		equ	2	; host directory as CD-ROM
+Include/Internal/hostDosFs.def:68:HOSTFS_DRIVE_FAT		equ	3	; FAT disk image
+Include/Internal/hostDosFs.def:69:HOSTFS_DRIVE_ISO		equ	4	; ISO/CUE image
+Include/Internal/hostDosFs.def:70:HOSTFS_DRIVE_VIRTUAL		equ	5	; DOSBox Z: drive
+Include/Internal/hostDosFs.def:72:HostFsDriveFlags	record
+Include/Internal/hostDosFs.def:76:    HFDF_REMOTE:1		; reported as remote by DOSBox
+Include/Internal/hostDosFs.def:80:HostFsDriveFlags	end
+Include/Internal/hostDosFs.def:83:; DOS-compatible register frame for HIF_FS_INT21. The host executes the
+Include/Internal/hostDosFs.def:87:HostFsFrame	struct
+Include/Internal/hostDosFs.def:98:HostFsFrame	ends
+Include/Internal/hostDosFs.def:100:HOSTFS_FRAME_CARRY		equ	0001h
+Include/hostif.def:7:FILE:		hostif.def
+Include/hostif.def:19:	This file contains constants and defines functions for the hostif 
+Include/hostif.def:22:	$Id: hostif.def,v 1.1 97/04/04 14:24:16 newdeal Exp $
+Include/hostif.def:26:SetDef	__HOSTIF
+Include/hostif.def:28:StartLibrary 	hostif
+Include/hostif.def:32:global	HostIfDetect:far
+Include/hostif.def:41:global	HOSTIFDETECT:far
+Include/hostif.def:43:global 	HostIfCall:far
+Include/hostif.def:57:global 	HOSTIFCALL:far
+Include/hostif.def:63:; HostIf process is not detached when the system shuts down.
+Include/hostif.def:65:global	HostIfShutdown:far
+Include/hostif.def:67:global	HostIfRegisterNotify:far
+Include/hostif.def:70:; type. The routine is called on the HostIf process thread, so it may
+Include/hostif.def:73:;	Pass:	ax	- HostIfNotification
+Include/hostif.def:75:;			  HostIfUnregisterNotify)
+Include/hostif.def:79:;		ax	- HostIfNotification
+Include/hostif.def:83:global	HostIfUnregisterNotify:far
+Include/hostif.def:85:; Stop calling a routine registered with HostIfRegisterNotify.
+Include/hostif.def:87:;	Pass:	ax	- HostIfNotification
+Include/hostif.def:92:HostIfAPI etype	word
+Include/hostif.def:93:	HIF_API_HOST			enum	HostIfAPI, 0
+Include/hostif.def:94:	HIF_API_VIDEO			enum	HostIfAPI, 1
+Include/hostif.def:95:	HIF_API_SSL			enum	HostIfAPI, 2
+Include/hostif.def:96:	HIF_API_SOCKET			enum	HostIfAPI, 3
+Include/hostif.def:97:	HIF_API_FS			enum	HostIfAPI, 4	; DOS IFS driver fast path
+Include/hostif.def:98:	HIF_API_HOSTFS			enum	HostIfAPI, 5	; host file system
+Include/hostif.def:100:HostIfNotification etype	word
+Include/hostif.def:101:	HIF_NOTIFY_DISPLAY_SIZE_CHANGE	enum	HostIfNotification, 1
+Include/hostif.def:102:	HIF_NOTIFY_SOCKET_STATE_CHANGE	enum	HostIfNotification, 2
+Include/hostif.def:103:	HIF_NOTIFY_DRIVE_CHANGE		enum	HostIfNotification, 3
+Include/hostif.def:104:	HIF_NOTIFY_FS_CHANGES		enum	HostIfNotification, 4
+Include/hostif.def:105:		; host file changes on DOSBox drives are pending; collect them
+Include/hostif.def:106:		; with HIF_FS_POLL_CHANGES (registered handler only, no GCN)
+Include/hostif.def:107:	HIF_NOTIFY_HOSTFS_CHANGES	enum	HostIfNotification, 5
+Include/hostif.def:111:HostIfFunctions	etype	word
+Include/hostif.def:112:	HIF_SET_VIDEO_PARAMS		enum	HostIfFunctions, 4
+Include/hostif.def:113:	HIF_SET_EVENT_INTERRUPT		enum	HostIfFunctions, 5
+Include/hostif.def:114:	HIF_GET_VIDEO_PARAMS		enum	HostIfFunctions, 8
+Include/hostif.def:115:	HIF_GET_EVENT			enum	HostIfFunctions, 9
+Include/hostif.def:116:	HIF_API_CHECK			enum	HostIfFunctions, 98
+Include/hostif.def:118:	HIF_NETWORKING_BASE		enum	HostIfFunctions, 1000
+Include/hostif.def:119:	HIF_NC_RESOLVE_ADDR		enum	HostIfFunctions, HIF_NETWORKING_BASE
+Include/hostif.def:120:	HIF_NC_ALLOC_CONNECTION		enum	HostIfFunctions, HIF_NETWORKING_BASE+1
+Include/hostif.def:121:	HIF_NC_CONNECT_REQUEST		enum	HostIfFunctions, HIF_NETWORKING_BASE+2
+Include/hostif.def:122:	HIF_NC_SEND_DATA		enum	HostIfFunctions, HIF_NETWORKING_BASE+3
+Include/hostif.def:123:	HIF_NC_NEXT_RECV_SIZE		enum	HostIfFunctions, HIF_NETWORKING_BASE+4
+Include/hostif.def:124:	HIF_NC_RECV_NEXT		enum	HostIfFunctions, HIF_NETWORKING_BASE+5
+Include/hostif.def:125:	HIF_NC_RECV_NEXT_CLOSE		enum	HostIfFunctions, HIF_NETWORKING_BASE+6
+Include/hostif.def:126:	HIF_NC_CLOSE			enum	HostIfFunctions, HIF_NETWORKING_BASE+7
+Include/hostif.def:127:	HIF_NC_DISCONNECT		enum	HostIfFunctions, HIF_NETWORKING_BASE+8
+Include/hostif.def:128:	HIF_NC_CONNECTED		enum	HostIfFunctions, HIF_NETWORKING_BASE+9
+Include/hostif.def:129:	HIF_NETWORKING_END		enum	HostIfFunctions, 1199
+Include/hostif.def:131:	HIF_SSL_BASE			enum	HostIfFunctions, 1200
+Include/hostif.def:132:	HIF_SSL_V2_GET_CLIENT_METHOD	enum	HostIfFunctions, HIF_SSL_BASE
+Include/hostif.def:133:	HIF_SSL_SSLEAY_ADD_SSL_ALGO	enum	HostIfFunctions, HIF_SSL_BASE+1
+Include/hostif.def:134:	HIF_SSL_CTX_NEW			enum	HostIfFunctions, HIF_SSL_BASE+2
+Include/hostif.def:135:	HIF_SSL_CTX_FREE		enum	HostIfFunctions, HIF_SSL_BASE+3
+Include/hostif.def:136:	HIF_SSL_NEW			enum	HostIfFunctions, HIF_SSL_BASE+4
+Include/hostif.def:137:	HIF_SSL_FREE			enum	HostIfFunctions, HIF_SSL_BASE+5
+Include/hostif.def:138:	HIF_SSL_SET_FD			enum	HostIfFunctions, HIF_SSL_BASE+6
+Include/hostif.def:139:	HIF_SSL_CONNECT			enum	HostIfFunctions, HIF_SSL_BASE+7
+Include/hostif.def:140:	HIF_SSL_SHUTDOWN		enum	HostIfFunctions, HIF_SSL_BASE+8
+Include/hostif.def:141:	HIF_SSL_READ			enum	HostIfFunctions, HIF_SSL_BASE+9
+Include/hostif.def:142:	HIF_SSL_WRITE			enum	HostIfFunctions, HIF_SSL_BASE+10
+Include/hostif.def:143:	HIF_SSL_V23_CLIENT_METHOD	enum	HostIfFunctions, HIF_SSL_BASE+11
+Include/hostif.def:144:	HIF_SSL_V3_CLIENT_METHOD	enum	HostIfFunctions, HIF_SSL_BASE+12
+Include/hostif.def:145:	HIF_SSL_GET_SSL_METHOD		enum	HostIfFunctions, HIF_SSL_BASE+13
+Include/hostif.def:146:	HIF_SSL_SET_CALLBACK		enum	HostIfFunctions, HIF_SSL_BASE+14
+Include/hostif.def:147:	HIF_SSL_SET_TLSEXT_HOST_NAME	enum	HostIfFunctions, HIF_SSL_BASE+15
+Include/hostif.def:148:	HIF_SSL_SET_SSL_METHOD		enum	HostIfFunctions, HIF_SSL_BASE+16
+Include/hostif.def:149:	HIF_SSL_END			enum	HostIfFunctions, 1299
+Include/hostif.def:153:	HIF_FS_BASE			enum	HostIfFunctions, 1300
+Include/hostif.def:154:	HIF_FS_ENABLE			enum	HostIfFunctions, HIF_FS_BASE
+Include/hostif.def:155:	HIF_FS_INT21			enum	HostIfFunctions, HIF_FS_BASE+1
+Include/hostif.def:156:	HIF_FS_GET_DRIVE_INFO		enum	HostIfFunctions, HIF_FS_BASE+2
+Include/hostif.def:157:	HIF_FS_GET_DRIVE_GENERATION	enum	HostIfFunctions, HIF_FS_BASE+3
+Include/hostif.def:158:	HIF_FS_POLL_CHANGES		enum	HostIfFunctions, HIF_FS_BASE+4
+Include/hostif.def:159:	HIF_FS_END			enum	HostIfFunctions, 1399
+Include/hostif.def:161:	; Host file system (HIF_API_HOSTFS). The frame layout and its
+Include/hostif.def:162:	; functions are private to the HostFS driver (hostfsConstant.def).
+Include/hostif.def:163:	HIF_HOSTFS_BASE			enum	HostIfFunctions, 1400
+Include/hostif.def:164:	HIF_HOSTFS_INIT			enum	HostIfFunctions, HIF_HOSTFS_BASE
+Include/hostif.def:165:	HIF_HOSTFS_MOUNT		enum	HostIfFunctions, HIF_HOSTFS_BASE+1
+Include/hostif.def:166:	HIF_HOSTFS_CALL			enum	HostIfFunctions, HIF_HOSTFS_BASE+2
+Include/hostif.def:167:	HIF_HOSTFS_END			enum	HostIfFunctions, 1499
+Include/hostif.def:169:HostIfResults	etype	word
+Include/hostif.def:170:	HIF_OK				enum	HostIfResults, 0
+Include/hostif.def:171:	HIF_NOT_FOUND			enum	HostIfResults, 1
+Include/hostif.def:172:	HIF_NO_MEMORY			enum	HostIfResults, 2
+Include/hostif.def:173:	HIF_ASYNC_OP			enum	HostIfResults, 3
+Include/hostif.def:174:	HIF_TABLE_FULL			enum	HostIfResults, 4
+Include/hostif.def:175:	HIF_PENDING			enum	HostIfResults, 5
+Include/hostif.def:176:	HIF_EVENT_NOTIFICATION		enum	HostIfResults, 6
+Include/hostif.def:177:	HIF_FAILED			enum	HostIfResults, 7
+Include/hostif.def:181:EndLibrary	hostif
+Library/HostIf/hostif.asm:6:FILE:		hostif.asm
+Library/HostIf/hostif.asm:18:	$Id: hostif.asm,v 1.1 97/04/05 01:06:34 newdeal Exp $
+Library/HostIf/hostif.asm:53:DefLib hostif.def
+Library/HostIf/hostif.asm:64:; A routine registered with HostIfRegisterNotify.
+Library/HostIf/hostif.asm:66:HostIfNotifyEntry	struct
+Library/HostIf/hostif.asm:67:HINE_type		word		; HostIfNotification, 0 if free
+Library/HostIf/hostif.asm:69:HostIfNotifyEntry	ends
+Library/HostIf/hostif.asm:72:; The host (basebox) raises HOST_API_INTERRUPT whenever it queues an event,
+Library/HostIf/hostif.asm:75:; there), which DOSBox leaves at 0000:0000. We point it at the BIOS dummy
+Library/HostIf/hostif.asm:77:; also provided by DOSBox).
+Library/HostIf/hostif.asm:84:HOSTIF_ASYNC_RESULT_WITHOUT_WAITER			enum	Warnings
+Library/HostIf/hostif.asm:96:HostIfProcessClass	class	ProcessClass
+Library/HostIf/hostif.asm:98:MSG_HOSTIF_PROCESS_EVENTS	message
+Library/HostIf/hostif.asm:100:HostIfProcessClass	endc
+Library/HostIf/hostif.asm:113:	notifyTable	HostIfNotifyEntry MAX_NOTIFY_ROUTINES dup (<>)
+Library/HostIf/hostif.asm:120:    	hostIfGeode		hptr
+Library/HostIf/hostif.asm:121:	hostIfDetached		BooleanByte	; set once HostIfShutdown has
+Library/HostIf/hostif.asm:123:	hostIfPresent		BooleanByte	; host interface detected and
+Library/HostIf/hostif.asm:133:HostIfProcessClass	mask CLASSF_NEVER_SAVED
+Library/HostIf/hostif.asm:138:FUNCTION:	HostIfInterrupt
+Library/HostIf/hostif.asm:165:HostIfInterrupt	proc	far
+Library/HostIf/hostif.asm:182:	tst	ds:hostIfDetached
+Library/HostIf/hostif.asm:184:	mov	bx, ds:hostIfGeode
+Library/HostIf/hostif.asm:187:	; One queued MSG_HOSTIF_PROCESS_EVENTS is enough: it drains every
+Library/HostIf/hostif.asm:192:	mov	ax, MSG_HOSTIF_PROCESS_EVENTS
+Library/HostIf/hostif.asm:202:HostIfInterrupt	endp
+Library/HostIf/hostif.asm:212:		HostIfProcEventProcess
+Library/HostIf/hostif.asm:236:HostIfProcEventProcess	method dynamic HostIfProcessClass, 
+Library/HostIf/hostif.asm:237:					MSG_HOSTIF_PROCESS_EVENTS
+Library/HostIf/hostif.asm:244:	mov	ax, HIF_GET_EVENT
+Library/HostIf/hostif.asm:245:	call	HostIfCall
+Library/HostIf/hostif.asm:247:	cmp	ax, HIF_NOT_FOUND
+Library/HostIf/hostif.asm:250:	cmp	ax, HIF_EVENT_NOTIFICATION
+Library/HostIf/hostif.asm:288:EC <	WARNING	HOSTIF_ASYNC_RESULT_WITHOUT_WAITER			>
+Library/HostIf/hostif.asm:295:	call	HostIfDispatchNotify
+Library/HostIf/hostif.asm:303:	cmp	si, HIF_NOTIFY_DISPLAY_SIZE_CHANGE
+Library/HostIf/hostif.asm:306:	cmp	si, HIF_NOTIFY_DRIVE_CHANGE
+Library/HostIf/hostif.asm:309:	cmp	si, HIF_NOTIFY_SOCKET_STATE_CHANGE
+Library/HostIf/hostif.asm:330:HostIfProcEventProcess	endm
+Library/HostIf/hostif.asm:336:		HostIfAttach
+Library/HostIf/hostif.asm:360:HostIfAttach	method dynamic HostIfProcessClass, 
+Library/HostIf/hostif.asm:366:		mov	di, offset HostIfProcessClass
+Library/HostIf/hostif.asm:377:		mov	ds:hostIfGeode, bx
+Library/HostIf/hostif.asm:383:		mov	ax, HIF_API_HOST
+Library/HostIf/hostif.asm:384:		call	HostIfDetect
+Library/HostIf/hostif.asm:391:		call	HostIfGuardRealModeVector
+Library/HostIf/hostif.asm:399:		mov	bx, segment HostIfInterrupt		
+Library/HostIf/hostif.asm:400:		mov	cx, offset HostIfInterrupt	; bx:cx <- fptr of my handler
+Library/HostIf/hostif.asm:409:		call	HostIfDrainEvents
+Library/HostIf/hostif.asm:413:		mov	ax, HIF_SET_EVENT_INTERRUPT
+Library/HostIf/hostif.asm:414:		call	HostIfCall
+Library/HostIf/hostif.asm:417:		mov	ds:hostIfPresent, BB_TRUE
+Library/HostIf/hostif.asm:421:HostIfAttach	endm
+Library/HostIf/hostif.asm:426:		HostIfDetach
+Library/HostIf/hostif.asm:450:HostIfDetach	method dynamic HostIfProcessClass, 
+Library/HostIf/hostif.asm:455:	; Normally HostIfShutdown has already been called by our client
+Library/HostIf/hostif.asm:459:		call	HostIfShutdown
+Library/HostIf/hostif.asm:462:	mov	di, offset HostIfProcessClass
+Library/HostIf/hostif.asm:466:HostIfDetach	endm
+Library/HostIf/hostif.asm:470:		HostIfShutdown
+Library/HostIf/hostif.asm:478:		HostIf's process is not detached when the system shuts down.
+Library/HostIf/hostif.asm:479:		HostIfDetach.
+Library/HostIf/hostif.asm:487:		- set hostIfDetached, so a late interrupt no longer posts
+Library/HostIf/hostif.asm:490:		  real mode vector (HostIfGuardRealModeVector) a host event
+Library/HostIf/hostif.asm:505:HostIfShutdown	proc	far
+Library/HostIf/hostif.asm:509:		tst	ds:hostIfDetached
+Library/HostIf/hostif.asm:511:		mov	ds:hostIfDetached, BB_TRUE
+Library/HostIf/hostif.asm:521:		tst	ds:hostIfPresent
+Library/HostIf/hostif.asm:523:		call	HostIfDrainEvents
+Library/HostIf/hostif.asm:527:HostIfShutdown	endp
+Library/HostIf/hostif.asm:531:		HostIfRegisterNotify
+Library/HostIf/hostif.asm:536:PASS:		ax	= HostIfNotification
+Library/HostIf/hostif.asm:547:HostIfRegisterNotify	proc	far
+Library/HostIf/hostif.asm:557:		add	bx, size HostIfNotifyEntry
+Library/HostIf/hostif.asm:576:HostIfRegisterNotify	endp
+Library/HostIf/hostif.asm:580:		HostIfUnregisterNotify
+Library/HostIf/hostif.asm:583:SYNOPSIS:	Stop calling a routine registered with HostIfRegisterNotify.
+Library/HostIf/hostif.asm:585:PASS:		ax	= HostIfNotification
+Library/HostIf/hostif.asm:596:HostIfUnregisterNotify	proc	far
+Library/HostIf/hostif.asm:611:		add	bx, size HostIfNotifyEntry
+Library/HostIf/hostif.asm:616:HostIfUnregisterNotify	endp
+Library/HostIf/hostif.asm:620:		HostIfDispatchNotify
+Library/HostIf/hostif.asm:624:CALLED BY:	HostIfProcEventProcess (on the HostIf process thread)
+Library/HostIf/hostif.asm:625:PASS:		si	= HostIfNotification
+Library/HostIf/hostif.asm:641:HostIfDispatchNotify	proc	far
+Library/HostIf/hostif.asm:658:		add	bx, size HostIfNotifyEntry
+Library/HostIf/hostif.asm:662:HostIfDispatchNotify	endp
+Library/HostIf/hostif.asm:667:		HostIfGuardRealModeVector
+Library/HostIf/hostif.asm:673:CALLED BY:	HostIfAttach
+Library/HostIf/hostif.asm:680:		handles in protected mode to the real mode vector. DOSBox only
+Library/HostIf/hostif.asm:692:HostIfGuardRealModeVector	proc	near
+Library/HostIf/hostif.asm:746:HostIfGuardRealModeVector	endp
+Library/HostIf/hostif.asm:750:		HostIfDrainEvents
+Library/HostIf/hostif.asm:755:CALLED BY:	HostIfAttach, HostIfShutdown
+Library/HostIf/hostif.asm:761:		HIF_GET_EVENT until HIF_NOT_FOUND. Bounded, in case the host
+Library/HostIf/hostif.asm:770:HostIfDrainEvents	proc	near
+Library/HostIf/hostif.asm:775:		mov	ax, HIF_GET_EVENT
+Library/HostIf/hostif.asm:777:		call	HostIfCall
+Library/HostIf/hostif.asm:779:		cmp	ax, HIF_NOT_FOUND
+Library/HostIf/hostif.asm:786:HostIfDrainEvents	endp
+Library/HostIf/hostif.asm:790:		HostIfDetect
+Library/HostIf/hostif.asm:816:baseboxID	byte 	"XOBESAB2"
+Library/HostIf/hostif.asm:818:HostIfDetect	proc	far
+Library/HostIf/hostif.asm:824:		mov	ax, HIF_API_CHECK
+Library/HostIf/hostif.asm:825:		call	HostIfCall
+Library/HostIf/hostif.asm:827:		cmp	ax, HIF_OK
+Library/HostIf/hostif.asm:829:		cmp	si, {word} cs:baseboxID
+Library/HostIf/hostif.asm:831:		cmp	bx, {word} cs:baseboxID[2]
+Library/HostIf/hostif.asm:833:		cmp	cx, {word} cs:baseboxID[4]
+Library/HostIf/hostif.asm:835:		cmp	dx, {word} cs:baseboxID[6]
+Library/HostIf/hostif.asm:846:HostIfDetect	endp
+Library/HostIf/hostif.asm:848:HOSTIFDETECT	proc	far 	apiid:word	
+Library/HostIf/hostif.asm:852:		GOTO	HostIfDetect
+Library/HostIf/hostif.asm:853:HOSTIFDETECT	endp
+Library/HostIf/hostif.asm:856:		HostIfDetect
+Library/HostIf/hostif.asm:878:HostIfCall	proc	far
+Library/HostIf/hostif.asm:892:		mov	dx, 38FFh
+Library/HostIf/hostif.asm:937:		cmp	al, HIF_PENDING	
+Library/HostIf/hostif.asm:997:HostIfCall	endp
+Library/HostIf/hostif.asm:999:HOSTIFCALL		proc	far	func:word, 
+Library/HostIf/hostif.asm:1015:		call 	HostIfCall
+Library/HostIf/hostif.asm:1021:HOSTIFCALL		endp
+Library/HostIf/hostif.gp:6:# FILE:		hostif.gp
+Library/HostIf/hostif.gp:11:# Parameters file for: hostif
+Library/HostIf/hostif.gp:13:#	$Id: hostif.gp,v 1.1 23/12/05 01:06:35 bluewaysw Exp $
+Library/HostIf/hostif.gp:19:name hostif.lib
+Library/HostIf/hostif.gp:38:class HostIfProcessClass
+Library/HostIf/hostif.gp:52:export HostIfDetect
+Library/HostIf/hostif.gp:53:export HOSTIFDETECT
+Library/HostIf/hostif.gp:54:export HostIfCall
+Library/HostIf/hostif.gp:55:export HOSTIFCALL
+Library/HostIf/hostif.gp:56:export HostIfShutdown
+Library/HostIf/hostif.gp:57:export HostIfRegisterNotify
+Library/HostIf/hostif.gp:58:export HostIfUnregisterNotify
+Library/HostIf/hostif.rev:1:P 1.2 <bluewaysw> <Sun Nov  8 12:00:00 2026> <HostIfRegisterNotify, HostIfUnregisterNotify added (#665)>
+Library/HostIf/hostif.rev:2:P 1.1 <bluewaysw> <Sat Oct  3 12:00:00 2026> <HostIfShutdown added (#665)>
+Library/Kernel/FSD/fsdInit.asm:175:	; DOSEMU 1 and 2 have the same BIOS signature at F000:FFE0.
+Library/Kernel/FSD/fsdInit.asm:176:	; Check all eight bytes before the DOSBox opcode probe.
+Library/Kernel/FSD/fsdInit.asm:181:		jne	notDOSEMU
+Library/Kernel/FSD/fsdInit.asm:183:		jne	notDOSEMU
+Library/Kernel/FSD/fsdInit.asm:185:		jne	notDOSEMU
+Library/Kernel/FSD/fsdInit.asm:187:		jne	notDOSEMU
+Library/Kernel/FSD/fsdInit.asm:188:		mov	ds:[isDOSEMU], BB_TRUE
+Library/Kernel/FSD/fsdInit.asm:189:		jmp	notDOSBox
+Library/Kernel/FSD/fsdInit.asm:190:notDOSEMU:
+Library/Kernel/FSD/fsdInit.asm:193:	; See if we're running under DOSBox.  FE /7 is DOSBox's private
+Library/Kernel/FSD/fsdInit.asm:197:		jb	notDOSBox
+Library/Kernel/FSD/fsdInit.asm:201:		mov	di, offset dosBoxInt06Addr
+Library/Kernel/FSD/fsdInit.asm:203:		mov	cx, offset DOSBoxInvalidOpcode
+Library/Kernel/FSD/fsdInit.asm:207:		.inst	byte	0feh, 038h, 0, 0	; DOSBox callback 0
+Library/Kernel/FSD/fsdInit.asm:209:		mov	di, offset dosBoxInt06Addr
+Library/Kernel/FSD/fsdInit.asm:216:		jz	notDOSBox
+Library/Kernel/FSD/fsdInit.asm:217:		mov	ds:[isDOSBox], BB_TRUE
+Library/Kernel/FSD/fsdInit.asm:218:notDOSBox:
+Library/Kernel/FSD/fsdInit.asm:247:		DOSBoxInvalidOpcode
+Library/Kernel/FSD/fsdInit.asm:250:SYNOPSIS:	INT 06h handler for the DOSBox FE /7 probe
+Library/Kernel/FSD/fsdInit.asm:258:DOSBoxInvalidOpcode	proc	far
+Library/Kernel/FSD/fsdInit.asm:268:DOSBoxInvalidOpcode	endp
+Library/Kernel/FSD/fsdInit.asm:395:		tst	ds:[isDOSBox]
+Library/Kernel/FSD/fsdInit.asm:397:		tst	ds:[isDOSEMU]
+Library/Kernel/FSD/fsdVariable.def:55:dosBoxInt06Addr	fptr.far ?	;initial value of int 6 vector, while probing
+Library/Kernel/FSD/fsdVariable.def:56:				; for DOSBox
+Library/Kernel/FSD/fsdVariable.def:68:isDOSBox	byte	BB_FALSE ;non-zero if running in DOSBox
+Library/Kernel/FSD/fsdVariable.def:75:isDOSEMU	byte	BB_FALSE ; non-zero if running in DOSEMU
+Library/Pref/PrefAppl/prefappl.goc:93:@object PrefApplDialogClass BaseBox = {
+Library/Pref/PrefAppl/prefappl.goc:125:    GIGI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:202:    GIGI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:243:    GTI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:261:    GTI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:276:    GIGI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:338:    GTI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:382:    return (@BaseBox);
+Library/Pref/PrefNet/prefnet.goc:9: *     Ethernet (a DOS packet driver), dial-up (PPP) or the host TCP/IP
+Library/Pref/PrefNet/prefnet.goc:29:#define PREF_NET_TYPE_HOST      2       /* host TCP/IP driver (emulator) */
+Library/Pref/PrefNet/prefnet.goc:53:static const char prefNetTextHost[]     = "Host TCP/IP (emulator)";
+Library/Pref/PrefNet/prefnet.goc:85:@object PrefNetDialogClass BaseBox = {
+Library/Pref/PrefNet/prefnet.goc:129:    GI_visMoniker = "Host TCP/IP (emulator)";
+Library/Pref/PrefNet/prefnet.goc:148:    GTI_destination = @BaseBox;
+Library/Pref/PrefNet/prefnet.goc:154:    GTI_destination = @BaseBox;
+Library/Pref/PrefNet/prefnet.goc:207:        NEC(driver = "Host TCP/IP Driver";)
+Library/Pref/PrefNet/prefnet.goc:208:        EC(driver = "EC Host TCP/IP Driver";)
+Library/Pref/PrefNet/prefnet.goc:237:    return (@BaseBox);
+Library/Pref/Prefsndn/prefsndn.goc:93:	BaseBox
+Library/Pref/Prefsndn/prefsndn.goc:97:@object PrefDialogMMClass BaseBox = {
+Library/Pref/Prefsndn/prefsndn.goc:266:        GTI_destination = @BaseBox;
+Library/Pref/Prefsndn/prefsndn.goc:501:	return (@BaseBox);
+Library/Trans/Graphics/Vector/PDF/pdfWriter.h:25:/* Native PDF 1.5 writer. No page buffer, seek, stdio or host service. */
+README.md:22:- set `BASEBOX=basebox` to use the advanced emulator backend from [pcgeos-basebox](https://github.com/bluewaysw/pcgeos-basebox/tags) if it is on the executable path, alternatively you may
+README.md:32:        set BASEBOX=basebox
+README.md:33:        PATH %WATCOM%\binnt;%ROOT_DIR%\bin;C:\Geos\pcgeos-basebox\binnt;%PATH%;c:\Program Files\Git\usr\bin
+README.md:74:The target runs in an emulator on the development machine; `%ROOT_DIR%/bin/target` starts it and attaches the swat debugger. Two emulators can be used: dosbox/basebox (default) or 86Box. 
+README.md:76:Launch the target environment in dosbox/basebox:
+README.md:77:- make sure dosbox is added to your path variable, or [pcgeos-basebox](https://github.com/bluewaysw/pcgeos-basebox/tags) is installed and configured using BASEBOX environmental variable
+README.md:82:- personal emulator settings go to `%LOCAL_ROOT%/basebox_user.conf` (see [Customizing the Target Environment](TechDocs/Markdown/Tools/ttarget.md#1113-customizing-the-target-environment))
+README.md:87:- set `USE_86BOX` to the full path of the 86Box executable, like `BASEBOX` for basebox. Example:
+README.md:99:- to switch back to dosbox/basebox, clear `USE_86BOX` (`set USE_86BOX=`)
+Tools/build/product/bbxensem/Demo/readme.txt:135:      - Linux with a DOS emulator (for example, DosEMU)*
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:145:            - Windows 8* (mit einem DOS-Emulator, z. B. DOSBox)
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:146:            - Windows 10* (mit einem DOS-Emulator, z. B. DOSBox)
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:147:            - Windows 11* (mit einem DOS-Emulator, z. B. DOSBox)
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:149:            - Linux mit einem DOS-Emulator (z. B. DosEMU2)*
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:370: stehen DOSBox und DOSEmu2 zur verfgung; empfohlen wird DOSEmu2.
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:374:    1. W„hrend der Installation mit DOSEmu2 werden sie aufgefordert,
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:378:    2. Nach der Installation mit DOSEmu2 mssen sie die Datei GEOS.INI
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:403:       HINWEIS: Bei Verwendung des Emulators DOSBox muá diese Žnderung
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:413:    HINWEIS: Bei Verwendung des Emulators DOSBox muá diese Žnderung
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:426:    Grunds„tzlich l„uft PC/GEOS-Ensemble mit der DOSEmu2 in allen 
+Tools/build/product/bbxensem/Document/readme.txt:130:      - Linux with a DOS emulator (for example, DosEMU)*
+Tools/build/product/bbxensem/Template/net.ini:26:IF(fg,; BASEBOX host file system driver of the GFS layout. GFS.INI lists)
+Tools/build/product/bbxensem/Template/net.ini:28:IF(fg,; HostFS unloads itself outside pcgeos-basebox. Add drivers in)
+Tools/build/product/bbxensem/Template/net.ini:31:IF(fg,  EC-dos(hostfs.geo))
+Tools/build/product/bbxensem/Template/net.ini:192:NOTFG(driver = EC-long(Host TCP/IP Driver))
+Tools/build/product/bbxensem/Template/net.ini:256:NTDEMO(device = Basebox Mouse)
+Tools/build/product/bbxensem/Tests/version.pl:36:        $version !~ /(?:VAR\(|ENVAR\(|Build:|Basebox|Version BLD)/
+Tools/build/product/bbxensem/bbxensem.filetree:296:		Library/HostIf/hostif{ec}.geo GFS LOCALPC
+Tools/build/product/bbxensem/bbxensem.filetree:330:			Driver/IFS/HostFS/hostfs{ec}.geo GFS LOCALPC
+Tools/build/product/bbxensem/bbxensem.filetree:690:			Driver/Socket/HstTCPIP/hsttcpip{ec}.geo GFS LOCALPC
+Tools/build/product/bbxensem/bbxensem.filetree:1451:						# os2.geo imports hostif (BASEBOX host FS fast path), and the
+Tools/build/product/bbxensem/bbxensem.filetree:1453:						Library/HostIf/hostif{ec}.geo LOCALPC
+Tools/build/product/bbxensem/bbxensem.filetree:1467:							# BASEBOX host file system, loaded after MegaFile (MegaFile: GFS.INI, HostFS: NET.INI)
+Tools/build/product/bbxensem/bbxensem.filetree:1468:							Driver/IFS/HostFS/hostfs{ec}.geo LOCALPC
+Tools/gsetup/readme.md:47:Other file system drivers, such as the BASEBOX host file system driver, are
+Tools/gsetup/readme.md:51:GFS.INI entries first (MegaFile), then NET.INI entries (HostFS), then drivers
+Tools/img86box/img86box.c:1116: * The target's ini files are written for DOSBox/basebox (e.g. the
+Tools/img86box/img86box.c:1117: * basebox absolute mouse). -I section:key=value entries are applied to
+Tools/sdk/makesdk:7:# MODULE:	basebox
+Tools/sdk/makesdk:8:# FILE: 	basebox
+Tools/sdk/makesdk:17:#	The basebox itself, currently mapped to a to be installed dosbox.
+Tools/sdk/makesdk:19:#	Usage: basebox 
+Tools/sdk/makesdk:21:#	$Id: basebox,v 1.18 97/02/12 17:08:40 stevey Exp $
+Tools/swat/netware.c:652:	/* send registration package to basebox server */
+Tools/swat/netware.c:851:							// send registration package to basebox server
+Tools/swat/netware.c:872:	 * Serial line tunneled over TCP: DOSBox nullmodem, or 86Box with
+Tools/swat/rpc.h:137:				 * pty forwarded by socat, DOSBox nullmodem) */
+bin/86box/base.cfg:45:# The target's NET.INI mouse ("Basebox Mouse", ctmabs) works on top of any
+bin/basebox.conf:1:# This is the configurationfile for DOSBox 0.74. (Please use the latest version of DOSBox)
+bin/basebox.conf:2:# Lines starting with a # are commentlines and are ignored by DOSBox.
+bin/basebox.conf:6:#       fullscreen: Start dosbox directly in fullscreen. (Press ALT-Enter to go back)
+bin/basebox.conf:7:#       fulldouble: Use double buffering in fullscreen. It can reduce screen flickering, but it can also result in a slow DOSBox.
+bin/basebox.conf:17:#      waitonerror: Wait before closing the console if dosbox has an error.
+bin/basebox.conf:18:#         priority: Priority levels for dosbox. Second entry behind the comma is for when dosbox is not focused/minimized.
+bin/basebox.conf:40:[dosbox]
+bin/basebox.conf:45:#  memsize: Amount of memory DOSBox has in megabytes.
+bin/basebox.conf:56:# frameskip: How many frames DOSBox skips before drawing one.
+bin/basebox.conf:71:#    cycles: Amount of instructions DOSBox tries to emulate each millisecond.
+bin/basebox.conf:126:# sbmixer: Allow the soundblaster mixer to modify the DOSBox mixer.
+bin/basebox.conf:190:#               (Remember to reset dosbox's mapperfile if you saved it earlier)
+bin/box86.pl:9:#	Runs the composed PC/GEOS target in 86Box instead of DOSBox/basebox
+bin/box86.pl:27:#	  USE_86BOX             86Box executable, absolute path (like BASEBOX);
+bin/box86.pl:748:	# like target.cmd does for basebox: "start" returns at once and
+bin/prodLoc:16:$BASEBOX -conf $ROOT_DIR/bin/basebox.conf -conf $LOCAL_ROOT/basebox_user.conf
+bin/prodLoc.cmd:14:%BASEBOX% -conf %ROOT_DIR%\bin\basebox.conf -conf %LOCAL_ROOT%\basebox_user.conf
+bin/target:17:#	A script to start the target basebox and connect swat.
+bin/target:46:# image, swat over the emulated serial port) instead of DOSBox/basebox.
+bin/target:66:if [ "$BASEBOX" = "" ]; then
+bin/target:67:    BASEBOX=dosbox
+bin/target:87:$BASEBOX -conf $ROOT_DIR/bin/basebox.conf -conf $LOCAL_ROOT/basebox_user.conf >/dev/null 2>&1 &
+bin/target.cmd:14:rem image, swat over the emulated serial port) instead of basebox.
+bin/target.cmd:40:IF NOT DEFINED BASEBOX (SET BASEBOX=dosbox)
+bin/target.cmd:58:start /B %BASEBOX% -conf %ROOT_DIR%\bin\basebox.conf -conf %LOCAL_ROOT%\basebox_user.conf -noconsole >nul 2>&1 
+# --- Installed/ (generated makefiles and dependency lists, regenerate after source changes)
+Installed/Driver/IFS/DOS/OS2/DBCS/dependencies.mk:16:                dosLfn.def hostif.def Internal/hostDosFs.def \
+Installed/Driver/IFS/DOS/OS2/DBCS/dependencies.mk:23:                os2HostFs.asm os2Lfn.asm dosVirtual.asm dosSuspend.asm \
+Installed/Driver/IFS/DOS/OS2/DBCS/dependencies.mk:27:DBCS/os2EC.geo DBCS/os2.geo : geos.ldf hostif.ldf 
+Installed/Driver/IFS/DOS/OS2/GB/dependencies.mk:15:                os2Interface.def dosLfn.def hostif.def \
+Installed/Driver/IFS/DOS/OS2/GB/dependencies.mk:22:                dosCritical.asm dosUtils.asm os2Utils.asm os2HostFs.asm \
+Installed/Driver/IFS/DOS/OS2/GB/dependencies.mk:26:GB/os2EC.geo GB/os2.geo : geos.ldf hostif.ldf 
+Installed/Driver/IFS/DOS/OS2/Makefile:9:SRCS            = os2Drive.asm os2HostFs.asm os2InitExit.asm os2Lfn.asm\
+Installed/Driver/IFS/DOS/OS2/SJISGB/dependencies.mk:15:                os2Interface.def dosLfn.def hostif.def \
+Installed/Driver/IFS/DOS/OS2/SJISGB/dependencies.mk:22:                dosCritical.asm dosUtils.asm os2Utils.asm os2HostFs.asm \
+Installed/Driver/IFS/DOS/OS2/SJISGB/dependencies.mk:26:SJISGB/os2EC.geo SJISGB/os2.geo : geos.ldf hostif.ldf 
+Installed/Driver/IFS/DOS/OS2/dependencies.mk:15:                os2Interface.def dosLfn.def hostif.def \
+Installed/Driver/IFS/DOS/OS2/dependencies.mk:22:                dosCritical.asm dosUtils.asm os2Utils.asm os2HostFs.asm \
+Installed/Driver/IFS/DOS/OS2/dependencies.mk:26:os2EC.geo os2.geo : geos.ldf hostif.ldf 
+Installed/Driver/IFS/HostFS/Makefile:6:GEODE           = hostfs
+Installed/Driver/IFS/HostFS/Makefile:10:ASM_TO_OBJS     = hostfsManager.asm
+Installed/Driver/IFS/HostFS/Makefile:12:SRCS            = hostfsCall.asm hostfsDisk.asm hostfsEntry.asm\
+Installed/Driver/IFS/HostFS/Makefile:13:                  hostfsInit.asm hostfsIO.asm hostfsManager.asm\
+Installed/Driver/IFS/HostFS/Makefile:14:                  hostfsPath.asm hostfsConstant.def hostfsGeode.def\
+Installed/Driver/IFS/HostFS/Makefile:15:                  hostfsVariable.def
+Installed/Driver/IFS/HostFS/Makefile:16:OBJS            = hostfsManager.obj
+Installed/Driver/IFS/HostFS/dependencies.mk:1:hostfsManager.obj \
+Installed/Driver/IFS/HostFS/dependencies.mk:2:hostfsManager.eobj: hostfsGeode.def geos.def heap.def geode.def resource.def \
+Installed/Driver/IFS/HostFS/dependencies.mk:12:                Internal/fsDriver.def hostfsConstant.def \
+Installed/Driver/IFS/HostFS/dependencies.mk:13:                hostfsVariable.def hostfsEntry.asm hostfsCall.asm \
+Installed/Driver/IFS/HostFS/dependencies.mk:14:                hostfsInit.asm hostfsDisk.asm hostfsPath.asm hostfsIO.asm
+Installed/Driver/IFS/HostFS/dependencies.mk:16:hostfsEC.geo hostfs.geo : geos.ldf 
+Installed/Driver/Socket/HstTCPIP/Makefile:6:GEODE           = hsttcpip
+Installed/Driver/Socket/HstTCPIP/Makefile:7:ASM_TO_OBJS     = hsttcpipManager.asm
+Installed/Driver/Socket/HstTCPIP/Makefile:9:SRCS            = hsttcpipManager.asm tcpipAddrCtrl.asm tcpipEntry.asm\
+Installed/Driver/Socket/HstTCPIP/Makefile:12:OBJS            = hsttcpipManager.obj tcpip.obj
+Installed/Driver/Socket/HstTCPIP/dependencies.mk:31:hsttcpipManager.obj \
+Installed/Driver/Socket/HstTCPIP/dependencies.mk:32:hsttcpipManager.eobj: geos.def heap.def geode.def Internal/interrup.def \
+Installed/Driver/Socket/HstTCPIP/dependencies.mk:64:                Internal/socketInt.def resolver.def hostif.def \
+Installed/Driver/Socket/HstTCPIP/dependencies.mk:70:hsttcpipEC.geo hsttcpip.geo : geos.ldf netutils.ldf socket.ldf ansic.ldf accpnt.ldf hostif.ldf resolver.ldf resolver.ldf 
+Installed/Driver/Video/VGAlike/VGA16/dependencies.mk:10:                initfile.def hostif.def vga16Constant.def \
+Installed/Driver/Video/VGAlike/VGA16/dependencies.mk:24:vga16EC.geo vga16.geo : geos.ldf hostif.ldf 
+Installed/Library/HostIf/Makefile:6:GEODE           = hostif
+Installed/Library/HostIf/Makefile:7:ASM_TO_OBJS     = hostif.asm
+Installed/Library/HostIf/Makefile:9:SRCS            = hostif.asm
+Installed/Library/HostIf/Makefile:10:OBJS            = hostif.obj
+Installed/Library/HostIf/Makefile:13:LIBNAME         = hostif
+Installed/Library/HostIf/dependencies.mk:1:hostif.obj \
+Installed/Library/HostIf/dependencies.mk:2:hostif.eobj: geos.def ec.def heap.def geode.def resource.def \
+Installed/Library/HostIf/dependencies.mk:7:                Objects/winC.def win.def hostif.def
+Installed/Library/HostIf/dependencies.mk:9:hostifEC.geo hostif.geo : geos.ldf 
+Installed/Makefile:103:		  basicdb gridlib gsol treplib hostif ascii \
+Installed/Makefile:176:minimalDriver	: nimbus ms4 ntfat os2 cdrom megafile hostfs \
+Installed/Makefile:371:hostif	: Installed/Library/HostIf
+Installed/Makefile:372:Installed/Library/HostIf:	kernel MAKELIB
+Installed/Makefile:622:Installed/Driver/IFS/DOS/OS2:		kernel hostif MAKEDRV
+Installed/Makefile:639:hostfs	: Installed/Driver/IFS/HostFS
+Installed/Makefile:640:Installed/Driver/IFS/HostFS:		kernel hostif MAKEDRV
+Installed/Makefile:700:Installed/Driver/Video/VGAlike/VGA16:	kernel hostif MAKEDRV
+Installed/Makefile:1412:hsttcpip	: Installed/Driver/Socket/HstTCPIP
+Installed/Makefile:1413:Installed/Driver/Socket/HstTCPIP:	netutils socket ansic resolver accpnt hostif \
+Installed/Makefile:1428:					ppp  tcpip hsttcpip MAKEAPPL

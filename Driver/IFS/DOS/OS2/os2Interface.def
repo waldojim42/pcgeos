@@ -71,5 +71,5 @@ DosListOfLists	struct
 DosListOfLists	ends
 
 if _LFN
-include dosLfn.def		; long file name API (BASEBOX fast path)
+include dosLfn.def		; long file name API
 endif

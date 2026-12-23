@@ -1,0 +1,83 @@
+# Hits remaining after the removal, 2026-12-23. Same pattern and exclusions as the -before file.
+Appl/Breadbox/BbxBrow/navigate/NAVIGATE.goc:1133:	if(strcmp(apCat, "EC Host TCP/IP Driver") == 0) {
+Appl/Breadbox/BbxBrow/navigate/NAVIGATE.goc:1137:	if(strcmp(apCat, "Host TCP/IP Driver") == 0) {
+Appl/Breadbox/testapps/pstopdf/pstopdf.goc:108: *  to SPOOL due to limits on arguement length in DOSBox.  After converion
+Driver/IFS/DOS/OS2/os2Interface.def:74:include dosLfn.def		; long file name API (BASEBOX fast path)
+Driver/IFS/DOS/OS2/os2Lfn.asm:100:	; Some LFN implementations (DOSBox-X) also write classic search data
+Driver/IFS/DOS/OS2/os2Lfn.asm:442:	DOSBox-X's LFN finds write classic search data into the current
+Driver/IFS/DOS/OS2/os2Lfn.asm:447:	(DOSBox-X also takes an entry of the program's JFT for every open
+Driver/Socket/EtherPKT/ethpktTransceive.asm:243:		This makes the driver work again with Dosemu2.
+FORK-NOTES.md:26:  `COMPILE_OPTION_HOST_SERVICE_ONLY`, so every `SSL_*` call is forwarded to the emulator
+FORK-NOTES.md:27:  host through the host interface (`Library/HostIf`, port 38FFh). Without that host (86Box,
+FORK-NOTES.md:44:  option for basebox.
+FORK-NOTES.md:102:  SSLeay 0.9.0b tree and its basebox host-service path are gone). It is a replacement `ssl.lib`
+FORK-NOTES.md:127:  Still to do: remove the basebox-only `fs = hostfs.geo` / `hostif.geo` lines from the shipped
+Library/Pref/PrefAppl/prefappl.goc:93:@object PrefApplDialogClass BaseBox = {
+Library/Pref/PrefAppl/prefappl.goc:125:    GIGI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:202:    GIGI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:243:    GTI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:261:    GTI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:276:    GIGI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:338:    GTI_destination = @BaseBox;
+Library/Pref/PrefAppl/prefappl.goc:382:    return (@BaseBox);
+Library/Pref/PrefNet/prefnet.goc:9: *     Ethernet (a DOS packet driver), dial-up (PPP) or the host TCP/IP
+Library/Pref/PrefNet/prefnet.goc:83:@object PrefNetDialogClass BaseBox = {
+Library/Pref/PrefNet/prefnet.goc:141:    GTI_destination = @BaseBox;
+Library/Pref/PrefNet/prefnet.goc:147:    GTI_destination = @BaseBox;
+Library/Pref/PrefNet/prefnet.goc:221:    return (@BaseBox);
+Library/Pref/Prefsndn/prefsndn.goc:93:	BaseBox
+Library/Pref/Prefsndn/prefsndn.goc:97:@object PrefDialogMMClass BaseBox = {
+Library/Pref/Prefsndn/prefsndn.goc:266:        GTI_destination = @BaseBox;
+Library/Pref/Prefsndn/prefsndn.goc:501:	return (@BaseBox);
+Library/Trans/Graphics/Vector/PDF/pdfWriter.h:25:/* Native PDF 1.5 writer. No page buffer, seek, stdio or host service. */
+README.md:72:The target runs in [86Box](https://86box.net) on the development machine; `%ROOT_DIR%/bin/target` starts it and attaches the swat debugger. This fork no longer supports DOSBox/basebox (se
+Tools/build/product/bbxensem/Demo/readme.txt:135:      - Linux with a DOS emulator (for example, DosEMU)*
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:145:            - Windows 8* (mit einem DOS-Emulator, z. B. DOSBox)
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:146:            - Windows 10* (mit einem DOS-Emulator, z. B. DOSBox)
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:147:            - Windows 11* (mit einem DOS-Emulator, z. B. DOSBox)
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:149:            - Linux mit einem DOS-Emulator (z. B. DosEMU2)*
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:370: stehen DOSBox und DOSEmu2 zur verfÅgung; empfohlen wird DOSEmu2.
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:374:    1. WÑhrend der Installation mit DOSEmu2 werden sie aufgefordert,
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:378:    2. Nach der Installation mit DOSEmu2 mÅssen sie die Datei GEOS.INI
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:403:       HINWEIS: Bei Verwendung des Emulators DOSBox mu· diese énderung
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:413:    HINWEIS: Bei Verwendung des Emulators DOSBox mu· diese énderung
+Tools/build/product/bbxensem/Document/german/LIESMICH.TXT:426:    GrundsÑtzlich lÑuft PC/GEOS-Ensemble mit der DOSEmu2 in allen 
+Tools/build/product/bbxensem/Document/readme.txt:130:      - Linux with a DOS emulator (for example, DosEMU)*
+Tools/build/product/bbxensem/Tests/version.pl:36:        $version !~ /(?:VAR\(|ENVAR\(|Build:|Basebox|Version BLD)/
+Tools/img86box/img86box.c:1116: * The target's ini files are written for DOSBox/basebox (e.g. the
+Tools/img86box/img86box.c:1117: * basebox absolute mouse). -I section:key=value entries are applied to
+Tools/sdk/makesdk:7:# MODULE:	basebox
+Tools/sdk/makesdk:8:# FILE: 	basebox
+Tools/sdk/makesdk:17:#	The basebox itself, currently mapped to a to be installed dosbox.
+Tools/sdk/makesdk:19:#	Usage: basebox 
+Tools/sdk/makesdk:21:#	$Id: basebox,v 1.18 97/02/12 17:08:40 stevey Exp $
+Tools/swat/netware.c:652:	/* send registration package to basebox server */
+Tools/swat/netware.c:851:							// send registration package to basebox server
+Tools/swat/netware.c:872:	 * Serial line tunneled over TCP: DOSBox nullmodem, or 86Box with
+Tools/swat/rpc.h:137:				 * pty forwarded by socat, DOSBox nullmodem) */
+bin/basebox.conf:1:# This is the configurationfile for DOSBox 0.74. (Please use the latest version of DOSBox)
+bin/basebox.conf:2:# Lines starting with a # are commentlines and are ignored by DOSBox.
+bin/basebox.conf:6:#       fullscreen: Start dosbox directly in fullscreen. (Press ALT-Enter to go back)
+bin/basebox.conf:7:#       fulldouble: Use double buffering in fullscreen. It can reduce screen flickering, but it can also result in a slow DOSBox.
+bin/basebox.conf:17:#      waitonerror: Wait before closing the console if dosbox has an error.
+bin/basebox.conf:18:#         priority: Priority levels for dosbox. Second entry behind the comma is for when dosbox is not focused/minimized.
+bin/basebox.conf:40:[dosbox]
+bin/basebox.conf:45:#  memsize: Amount of memory DOSBox has in megabytes.
+bin/basebox.conf:56:# frameskip: How many frames DOSBox skips before drawing one.
+bin/basebox.conf:71:#    cycles: Amount of instructions DOSBox tries to emulate each millisecond.
+bin/basebox.conf:126:# sbmixer: Allow the soundblaster mixer to modify the DOSBox mixer.
+bin/basebox.conf:190:#               (Remember to reset dosbox's mapperfile if you saved it earlier)
+bin/box86.pl:9:#	Runs the composed PC/GEOS target in 86Box instead of DOSBox/basebox
+bin/box86.pl:27:#	  USE_86BOX             86Box executable, absolute path (like BASEBOX);
+bin/box86.pl:748:	# like target.cmd does for basebox: "start" returns at once and
+bin/prodLoc:16:$BASEBOX -conf $ROOT_DIR/bin/basebox.conf -conf $LOCAL_ROOT/basebox_user.conf
+bin/prodLoc.cmd:14:%BASEBOX% -conf %ROOT_DIR%\bin\basebox.conf -conf %LOCAL_ROOT%\basebox_user.conf
+# --- TechDocs
+TechDocs/Markdown/Tools/ttarget.md:15:This fork no longer supports DOSBox or basebox as the target. basebox gave 
+TechDocs/Markdown/Tools/ttarget.md:16:PC/GEOS a private "host interface" (host file system, host TCP/IP, host 
+TechDocs/Markdown/Tools/ttarget.md:18:answered it. See `BASEBOX-REMOVAL.md` in the root of the repository.
+TechDocs/Markdown/Tools/ttarget.md:24:## 11.1 Removed: DOSBox and basebox
+TechDocs/Markdown/Tools/ttarget.md:26:The `BASEBOX` variable, `basebox.conf` and `basebox_user.conf` are no 
+TechDocs/Markdown/Tools/ttarget.md:28:translators' helper, still starts a DOSBox-style emulator and has not 
+TechDocs/Markdown/Tools/ttarget.md:151:`GEOS_CENTRAL_STORAGE` is no longer supported (it needed DOSBox mounts).
+TechDocs/Markdown/tools.md:162:[11.1 Removed: DOSBox and basebox](Tools/ttarget.md#111-removed-dosbox-and-basebox)  

@@ -32,7 +32,6 @@ VIDEO_STACK_SIZE	equ	512	; set size of local stack
 
 include vidcomGeode.def			; common includes
 include initfile.def
-include hostif.def
 
 ;---------------------------------------------------------------------
 ;		Constants and Macros

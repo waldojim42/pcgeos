@@ -1485,7 +1485,6 @@ asciiToBin:
 endif
 DOSVirtMapCheckComponentIsValidDosLongName	endp
 
-if HOST_FS_FASTPATH
 COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 		DOSVirtMapCheckComponentForNative
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1499,7 +1498,7 @@ PASS/RETURN:	as DOSVirtMapCheckComponentIsValidDosLongName
 DESTROYED:	cx, ax, si
 
 PSEUDO CODE/STRATEGY:
-	Without long names from the BASEBOX host or from DOS, os2Lfn.asm
+	Without long names from DOS, os2Lfn.asm
 	emulates the LFN calls with 8.3 names, and DOS doesn't keep the
 	case of what it creates. A name like "Extras", a valid DOS long
 	name, would be created as the folder EXTRAS and come back - and be
@@ -1512,15 +1511,13 @@ PSEUDO CODE/STRATEGY:
 DOSVirtMapCheckComponentForNative proc	near
 		push	ds
 		segmov	ds, dgroup, cx
-		mov	cl, ds:[lfnAvail]
-		or	cl, ds:[lfnDos]
+		tst	ds:[lfnDos]
 		pop	ds
 		jz	shortOnly
 		GOTO	DOSVirtMapCheckComponentIsValidDosLongName
 shortOnly:
 		GOTO	DOSVirtMapCheckComponentIsValidDosName
 DOSVirtMapCheckComponentForNative endp
-endif	; HOST_FS_FASTPATH
 
 endif	; _LFN
 
@@ -1588,11 +1585,7 @@ if _LFN
 		assume	es:dgroup
 			.assert segment dos7FindData eq udata
 
-if HOST_FS_FASTPATH
 		call	DOSVirtMapCheckComponentForNative
-else
-		call	DOSVirtMapCheckComponentIsValidDosLongName
-endif
 
 		pop	si		; ds:si = start of component
 
@@ -2553,11 +2546,7 @@ DBCS <		mov	ax, DOS_DOT_FILE_NAME_LENGTH			>
 		
 		xchg	dx, si		; ds:si <- start, ds:dx <- end
 if _LFN
-if HOST_FS_FASTPATH
 		call	DOSVirtMapCheckComponentForNative
-else
-		call	DOSVirtMapCheckComponentIsValidDosLongName
-endif
 else
 		call	DOSVirtMapCheckComponentIsValidDosName
 endif
@@ -4268,24 +4257,6 @@ endString:
 		stosw			; null-terminate
 
 else
-if HOST_FS_FASTPATH
-	;
-	; Names from the BASEBOX host's long file name calls are in the GEOS
-	; character set already: copy them as they are.
-	;
-		push	ds
-		segmov	ds, dgroup, ax
-		tst	ds:[lfnAvail]
-		pop	ds
-		jz	convertLoop
-copyLoop:
-		lodsb
-		tst	al
-		jz	done
-		stosb
-		loop	copyLoop
-		jmp	done
-endif
 convertLoop:
 		lodsb			;al <- DOS character
 		tst	al		;reached NULL terminator?

@@ -13,15 +13,15 @@ DBCS/os2Manager.eobj: dosGeode.def geos.def heap.def geode.def resource.def \
                 Internal/localInt.def char.def unicode.def \
                 Internal/fsDriver.def Internal/dosFSDr.def \
                 Internal/prodFeatures.def assert.def os2Interface.def \
-                dosLfn.def hostif.def Internal/hostDosFs.def \
+                dosLfn.def \
                 dosConstant.def dosMacro.def dosStrings.asm \
                 dosVariable.def os2Strings.asm os2Variable.def \
                 dosEntry.asm dosDisk.asm dosDrive.asm os2Drive.asm \
                 dosPath.asm dosEnum.asm dosFormat.asm dosFormatInit.asm \
                 dosDiskCopy.asm dosIO.asm dosPrimary.asm dosInitExit.asm \
                 os2InitExit.asm dosCritical.asm dosUtils.asm os2Utils.asm \
-                os2HostFs.asm os2Lfn.asm dosVirtual.asm dosSuspend.asm \
+                os2Lfn.asm dosVirtual.asm dosSuspend.asm \
                 dosLink.asm dosIdle.asm dosFileChange.asm dosConvert.asm \
                 dosCMapUS.asm dosCMapMulti.asm
 
-DBCS/os2EC.geo DBCS/os2.geo : geos.ldf hostif.ldf 
+DBCS/os2EC.geo DBCS/os2.geo : geos.ldf 

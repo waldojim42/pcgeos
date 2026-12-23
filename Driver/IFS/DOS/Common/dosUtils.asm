@@ -1242,10 +1242,10 @@ if _LFN
 else
 		mov	ah, MSDOS_SET_CURRENT_DIR
 endif
-if HOST_FS_FASTPATH
+if _LFN
 	;
-	; Through DOSUtilInt21, so the BASEBOX host can execute the long
-	; file name call (or os2Lfn.asm emulates it).
+	; Through DOSUtilInt21, so DOS serves the long file name call or
+	; os2Lfn.asm emulates it.
 	;
 		call	DOSUtilInt21
 else
@@ -1566,21 +1566,6 @@ REVISION HISTORY:
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
 DOSUtilGeosToDosCharNoUpcase	proc	far
 
-if HOST_FS_FASTPATH
-	;
-	; With long file names from the BASEBOX host, long names travel in
-	; the GEOS character set (the host maps them to Unicode): no code page
-	; conversion.
-	;
-	push	ds
-	segmov	ds, dgroup
-	tst	ds:[lfnAvail]
-	pop	ds
-	jz	convert
-	clc
-	ret
-convert:
-endif
 	cmp	al, 'z'
 	ja	passOn
 	cmp	al, 'a'
@@ -1820,28 +1805,17 @@ endif
 		mov	ds:[dosLastCritical], 0
 		pop	ds
 
-if HOST_FS_FASTPATH
-	;
-	; Under pcgeos-basebox, let the host execute the call directly (no
-	; INT 21h dispatch, no DPMI reflection or transfer buffer). ZF set
-	; means it did: CF and registers are as DOS returns them, and on
-	; error ax already holds the extended error code. SysUnlockBIOS at
-	; "done" preserves the carry.
-	;
-		call	DOSHostFsInt21
-		jz	done
 if _LFN
 	;
-	; A long file name call the host didn't execute (no BASEBOX, or long
-	; names off): emulate it with 8.3 names. ZF set means done; else ax
-	; is now the classic call to make.
+	; A long file name call: let DOS do it if it offers the LFN API, else
+	; emulate it with 8.3 names. ZF set means done; else ax is now the
+	; classic call to make. SysUnlockBIOS at "done" preserves the carry.
 	;
 		cmp	ah, 71h
 		jne	notLfn
 		call	DOSLfnEmulate
 		jz	done
 notLfn:
-endif
 endif
 
 	;

@@ -890,7 +890,6 @@ trying to connect. Please try again later.");
 @visMoniker fieldChangeCloseConnNoVisMoniker = "No, Stay Connected";
 
 @visMoniker netTypeDefaultStr = "Connection Type";
-@visMoniker netTypeHostStr = "Type: Host Network";
 @visMoniker netTypePppStr = "Type: Dial-Up ISP (PPP)";
 @visMoniker netTypeOdiStr = "Type: ODI Network";
 @visMoniker netTypePktStr = "Type: Packet Driver";

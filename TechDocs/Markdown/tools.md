@@ -159,10 +159,7 @@ nav_order: 3
 [10.14 Swat Stub](Tools/ttools.md#1014-swat-stub)
 
 **[11 Target Environment](Tools/ttarget.md)**  
-[11.1 DOSBox and basebox](Tools/ttarget.md#111-dosbox-and-basebox)  
-[11.1.1 Setup](Tools/ttarget.md#1111-setup)  
-[11.1.2 Starting the Target](Tools/ttarget.md#1112-starting-the-target)  
-[11.1.3 Customizing the Target Environment](Tools/ttarget.md#1113-customizing-the-target-environment)  
+[11.1 Removed: DOSBox and basebox](Tools/ttarget.md#111-removed-dosbox-and-basebox)  
 [11.2 86Box](Tools/ttarget.md#112-86box)  
 [11.2.1 Requirements](Tools/ttarget.md#1121-requirements)  
 [11.2.2 Setup and Activation](Tools/ttarget.md#1122-setup-and-activation)  

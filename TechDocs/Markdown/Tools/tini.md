@@ -202,8 +202,8 @@ entry never hides the lower list.
 | merged | `[ui] execOnStartup`, `execOnStartupBackground`; `[system] font`; `[system] fs` (GFS layout); `[socket] LoadOnMsg`, `domains`; `[fileManager] openWith`; `[HTMLView] mimeDrivers`, `urlDrivers`; `[mimeDoc] fileTypes`; `[extURL] apps`; `[preflvl] resetAppCategories`; `[accpnt] contents`; `[PCtrl] FS` |
 
 In the GFS layout, GFS.INI (written by gsetup) lists MegaFile in `[system] fs`,
-and NET.INI lists the BASEBOX host file system driver and marks `fs.list =
-merged`; the merged list loads MegaFile first.
+and NET.INI marks `fs.list = merged`; the merged list loads MegaFile first,
+then any drivers added in NET.INI or GEOS.INI.
 
 Not marked on purpose: value sets such as `handshake`, `stopRemote` and
 `stopLocal`; parallel lists such as the language lists and the fax dialing

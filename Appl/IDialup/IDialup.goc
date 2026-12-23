@@ -1467,12 +1467,9 @@ AccessPointLocalDialingOptions GetLocalDialingOptions (void)
 
     switch (type)
     {
+        case NET_TYPE_HOST:     /* obsolete emulator host network, used as packet */
         case NET_TYPE_PKT:
             @call IDConnectionNetType::MSG_GEN_REPLACE_VIS_MONIKER_OPTR(@netTypePktStr, VUM_DELAYED_VIA_APP_QUEUE);
-        break;
-
-        case NET_TYPE_HOST:
-            @call IDConnectionNetType::MSG_GEN_REPLACE_VIS_MONIKER_OPTR(@netTypeHostStr, VUM_DELAYED_VIA_APP_QUEUE);
         break;
 
         case NET_TYPE_ODI:
@@ -1486,9 +1483,7 @@ AccessPointLocalDialingOptions GetLocalDialingOptions (void)
 
     if (
         // only if we have list items...
-        (connectionNum) &&
-        // never if we have a HOST connection...
-        (type != NET_TYPE_HOST)
+        (connectionNum)
     )
     {
         @call IDModifyConnectionButton::MSG_GEN_SET_ENABLED(VUM_DELAYED_VIA_APP_QUEUE);
@@ -1935,22 +1930,15 @@ void IDialupMakeCurrentAccpntActiveAndDefault()
     if (AccessPointGetIntegerPropertyDirect(currentAccpnt, "netType", (int*) &netType)) {
         netType = NET_TYPE_PPP ;
     }
+    if (netType == NET_TYPE_HOST) {
+        /* obsolete emulator host network: use the packet driver instead */
+        netType = NET_TYPE_PKT ;
+    }
 
     if (netType != G_lastActiveNetType)
     {
         // note: G_lastActiveNetType doesn't need to be updated, as we will reboot now
 
-        if( netType == NET_TYPE_HOST )
-        {
-            NEC(char *driver = "Host TCP/IP Driver" ; )
-            EC(char *driver = "EC Host TCP/IP Driver" ; )
-            InitFileWriteString("tcpip", "driver", driver) ;
-
-            InitFileDeleteEntry("tcpip", "link") ;
-            InitFileWriteString("tcpip", "linkDomain", "Host") ;
-            InitFileDeleteEntry("tcpip", "linkPermname") ;
-        }
-        else
         {
             NEC(char *driver = "TCP/IP Driver" ; )
             EC(char *driver = "EC TCP/IP Driver" ; )

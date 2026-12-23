@@ -14,15 +14,15 @@
 #	fr	26/10/20	Initial Revision
 #
 # DESCRIPTION:
-#	A script to start the target basebox and connect swat.
+#	A script to start the target in 86Box and connect swat.
 #
 #	Usage: target [-n]
 #
 #	If you give the argument "-n", the target in gbuild.nc is launched,
 #  otherwise the target in gbuild.
 #
-#	With USE_86BOX set to the 86Box executable (absolute path), the target
-#	runs in 86Box instead (bin/box86.pl);
+#	USE_86BOX must be set to the 86Box executable (absolute path); the target
+#	runs in 86Box (bin/box86.pl).
 #	TARGET_PLATFORM (rm16, pm16, pm32 = default) selects the machine.
 #
 #	$Id: clean,v 1.18 97/02/12 17:08:40 stevey Exp $
@@ -43,8 +43,7 @@ if [ "$TARGET" = "" ]; then
 fi
 #
 # USE_86BOX=<86Box executable>: run the target in 86Box (bootable disk
-# image, swat over the emulated serial port) instead of DOSBox/basebox.
-# See bin/box86.pl.
+# image, swat over the emulated serial port). See bin/box86.pl.
 #
 if [ "$USE_86BOX" != "" ]; then
     if [ "$TYPE" = "nec" ]; then
@@ -52,43 +51,6 @@ if [ "$USE_86BOX" != "" ]; then
     fi
     exec perl "$ROOT_DIR/bin/box86.pl" run
 fi
-if [ ! -f ${LOCAL_ROOT}/.bbxxip/.bbxxip.${TARGET}.${TYPE} ]; then
-   echo "*** Target type ${TYPE} not built."
-   exit 1
-fi
-eval $(cat ${LOCAL_ROOT}/.bbxxip/.bbxxip.${TARGET}.${TYPE})
-if [ ! -f ${destdir}/localpc/ENSEMBLE/ENSEMBLE.BAT ]; then
-    if [ ! -f ${destdir}/localpc/ENSEMBLE/SETUP.BAT ]; then
-        echo "*** Target at ${destdir} not usable."
-        exit 1
-    fi
-fi
-if [ "$BASEBOX" = "" ]; then
-    BASEBOX=dosbox
-fi
-OLD_PATH=$PWD
-cd ${destdir}/localpc
-rm ${destdir}/localpc/IPX_STAT.TXT
-rm ENSEMBLE/INIT.BAT
-if [ "$GEOS_CENTRAL_STORAGE" != "" ]; then
-   echo mount s: %GEOS_CENTRAL_STORAGE% >> ENSEMBLE/INIT.BAT
-fi
-if [ "$GEOS_CDROM_DRIVE" != "" ]; then
-   if [ -f "$GEOS_CDROM_DRIVE" ]; then
-      echo imgmount r "$GEOS_CDROM_DRIVE" -t iso >> ENSEMBLE/INIT.BAT
-   else
-      echo mount r $GEOS_CDROM_DRIVE -t cdrom >> ENSEBMLE/INIT.BAT
-   fi
-fi
-if [ -f "ENSEMBLE/INIT.BAT" ]; then
-   echo swatgo >> ENSEMBLE/INIT.BAT
-fi
-set -m
-$BASEBOX -conf $ROOT_DIR/bin/basebox.conf -conf $LOCAL_ROOT/basebox_user.conf >/dev/null 2>&1 &
-set +m
-cd $OLD_PATH
-
-clear
-while [ ! -f ${destdir}/localpc/IPX_STAT.TXT ]; do sleep 1; printf "."; done
-IPX_PORT=$(grep "127.0.0.1 from port" ${destdir}/localpc/IPX_STAT.TXT | perl -e 'my $status = <>; $status =~  m/(\d+)\r/; printf("%04X", $1);')
-swat -net 00000000:7F000001${IPX_PORT}:003F
+echo "*** No emulator selected. Set USE_86BOX to the full path of the 86Box"
+echo "    executable (see bin/box86.pl and TechDocs/Markdown/Tools/ttarget.md)."
+exit 1

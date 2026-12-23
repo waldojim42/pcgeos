@@ -144,9 +144,8 @@ static void SendFlashNotification(void);
   if (AccessPointGetIntegerPropertyDirect(currentAccpnt, "netType", (int*) &type)) {
 	  type = NET_TYPE_PPP;
   }
-  /* enable delete and modify only if there are access points defined that are
-   * editable, type 2 is host-network type, so not editable */
-  if( connectionNum && ( type != NET_TYPE_HOST ) )
+  /* enable delete and modify only if there are access points defined */
+  if( connectionNum )
   {
     @call IDModifyConnectionButton::MSG_GEN_SET_ENABLED(VUM_DELAYED_VIA_UI_QUEUE);
     @call IDDeleteConnectionButton::MSG_GEN_SET_ENABLED(VUM_DELAYED_VIA_UI_QUEUE);

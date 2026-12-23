@@ -12,15 +12,15 @@ SJISGB/os2Manager.eobj: dosGeode.def geos.def heap.def geode.def resource.def \
                 sysstats.def Internal/geodeStr.def Internal/fileStr.def \
                 Internal/localInt.def char.def Internal/fsDriver.def \
                 Internal/dosFSDr.def Internal/prodFeatures.def assert.def \
-                os2Interface.def dosLfn.def hostif.def \
-                Internal/hostDosFs.def dosConstant.def dosMacro.def \
+                os2Interface.def dosLfn.def \
+                dosConstant.def dosMacro.def \
                 dosStrings.asm dosVariable.def os2Strings.asm \
                 os2Variable.def dosEntry.asm dosDisk.asm dosDrive.asm \
                 os2Drive.asm dosPath.asm dosEnum.asm dosFormat.asm \
                 dosFormatInit.asm dosDiskCopy.asm dosIO.asm \
                 dosPrimary.asm dosInitExit.asm os2InitExit.asm \
-                dosCritical.asm dosUtils.asm os2Utils.asm os2HostFs.asm \
+                dosCritical.asm dosUtils.asm os2Utils.asm \
                 os2Lfn.asm dosVirtual.asm dosSuspend.asm dosLink.asm \
                 dosIdle.asm dosFileChange.asm
 
-SJISGB/os2EC.geo SJISGB/os2.geo : geos.ldf hostif.ldf 
+SJISGB/os2EC.geo SJISGB/os2.geo : geos.ldf 

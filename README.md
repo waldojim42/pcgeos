@@ -19,7 +19,6 @@ On Linux if you want to use swat for debugging with good system integration is i
 ## Install WATCOM and set environment
 - Unzip WATCOM tools from a suitable [release-tar-gz](https://github.com/open-watcom/open-watcom-v2/releases/download/2020-12-01-Build/ow-snapshot.tar.gz) snapshot (currently tested: 2020-12-01) for instance to `C:\WATCOM-V2`
 - add WATCOM env variable: `WATCOM=c:\WATCOM-V2`
-- set `BASEBOX=basebox` to use the advanced emulator backend from [pcgeos-basebox](https://github.com/bluewaysw/pcgeos-basebox/tags) if it is on the executable path, alternatively you may provide the full path to the executable as well
 - set `ROOT_DIR` to the root of the checkout
 - set `LOCAL_ROOT` to a local working directory (can be empty at first, but should be under `pcgeos`, so you can use it for development of your own apps as well)
 - add `C:\WATCOM-V2\binnt` to your system path variable
@@ -29,8 +28,7 @@ On Linux if you want to use swat for debugging with good system integration is i
         set WATCOM=c:\WATCOM-V2
         set ROOT_DIR=C:\Geos\pcgeos
         set LOCAL_ROOT=c:\Geos\pcgeos\Local
-        set BASEBOX=basebox
-        PATH %WATCOM%\binnt;%ROOT_DIR%\bin;C:\Geos\pcgeos-basebox\binnt;%PATH%;c:\Program Files\Git\usr\bin
+        PATH %WATCOM%\binnt;%ROOT_DIR%\bin;%PATH%;c:\Program Files\Git\usr\bin
 
 Document is work in progress.... stay tuned!
 
@@ -71,20 +69,13 @@ Build the target environment:
     - The `target` command (see below) starts the EC target by default. To start the NC target, enter `target -n`.
 
 ## Launch the target environment
-The target runs in an emulator on the development machine; `%ROOT_DIR%/bin/target` starts it and attaches the swat debugger. Two emulators can be used: dosbox/basebox (default) or 86Box. The details, settings and troubleshooting are described in [Target Environment](TechDocs/Markdown/Tools/ttarget.md) of the technical documentation.
+The target runs in [86Box](https://86box.net) on the development machine; `%ROOT_DIR%/bin/target` starts it and attaches the swat debugger. This fork no longer supports DOSBox/basebox (see `BASEBOX-REMOVAL.md`). The details, settings and troubleshooting are described in [Target Environment](TechDocs/Markdown/Tools/ttarget.md) of the technical documentation.
 
-Launch the target environment in dosbox/basebox:
-- make sure dosbox is added to your path variable, or [pcgeos-basebox](https://github.com/bluewaysw/pcgeos-basebox/tags) is installed and configured using BASEBOX environmental variable
-- `%ROOT_DIR%/bin/target` to launch the EC ("debug") version, `target -n` for the NC version
-  - the "swat" debugger stops immediately after the first stage of the boot process
-  - enter `quit` at the "=>" prompt to detach the debugger and launch PC/GEOS stand-alone
-    - or: enter `c` to launch with the debugger running in the background (slower)
-- personal emulator settings go to `%LOCAL_ROOT%/basebox_user.conf` (see [Customizing the Target Environment](TechDocs/Markdown/Tools/ttarget.md#1113-customizing-the-target-environment))
-
-Optional: launch the target in 86Box instead. [86Box](https://86box.net) emulates real PC hardware (286 up to Pentium) and runs the target from a bootable FreeDOS disk image; swat is connected over the emulated serial port. To set it up once:
+To launch the target in 86Box:
+86Box emulates real PC hardware (286 up to Pentium) and runs the target from a bootable FreeDOS disk image; swat is connected over the emulated serial port. To set it up once:
 - install 86Box 6.0 or newer and its [ROM set](https://github.com/86Box/roms) (the `roms` folder next to the 86Box executable, or set `BOX86_ROMS` to it)
 - Linux only: install `socat`
-- set `USE_86BOX` to the full path of the 86Box executable, like `BASEBOX` for basebox. Example:
+- set `USE_86BOX` to the full path of the 86Box executable. Example:
 
         set USE_86BOX=C:\86Box\86Box.exe
 
@@ -96,7 +87,6 @@ Optional: launch the target in 86Box instead. [86Box](https://86box.net) emulate
 - build the SDK tools, the target components and the target environment as described above; with `USE_86BOX` set, `buildbbx` also creates the disk image (FreeDOS is downloaded and verified automatically on first use)
 - `%ROOT_DIR%/bin/target` (or `target -n`) now starts 86Box and swat; swat waits until GEOS has booted on the emulated PC
 - the first start of a new machine needs one BIOS confirmation, see [First Start of a New Machine](TechDocs/Markdown/Tools/ttarget.md#1124-first-start-of-a-new-machine)
-- to switch back to dosbox/basebox, clear `USE_86BOX` (`set USE_86BOX=`)
 
 All 86Box settings, the emulated machines and the file layout are described in [86Box](TechDocs/Markdown/Tools/ttarget.md#112-86box).
 

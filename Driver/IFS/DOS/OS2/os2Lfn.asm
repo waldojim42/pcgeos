@@ -2,7 +2,7 @@ COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 	Copyright (c) blueway.Softworks 2026 -- All Rights Reserved
 
 PROJECT:	PC GEOS
-MODULE:		OS/2 (DOSBox/BASEBOX) IFS Driver
+MODULE:		OS/2 (and generic DOS 5+) IFS Driver
 FILE:		os2Lfn.asm
 
 ROUTINES:
@@ -14,7 +14,6 @@ ROUTINES:
     INT LfnFindNext		714Fh through 4Fh
     INT LfnFindClose		71A1h
     INT LfnDtaToFindData	Convert a find DTA to WIN32_FIND_DATA
-    INT OS2LfnOptions		HIF_FS_ENABLE options for long file names
     INT OS2LfnInit		See whether DOS offers the LFN API
     INT OS2LfnWanted		[os2] lfn
 
@@ -23,16 +22,14 @@ DESCRIPTION:
 	uses the MS-DOS 7 API (INT 21h AX=71xxh) throughout. The calls are
 	served, in this order, by:
 
-	1. the pcgeos-basebox host (HIF_API_FS version 2, see
-	   os2HostFs.asm), with names in the GEOS character set;
-	2. DOS itself, when it offers the LFN API (dosemu2, DOSBox-X with
-	   lfn=true, DOSLFN, the Windows 9x DOS box): passed through, names
-	   in the DOS code page as usual;
-	3. emulation here with the classic calls, i.e. with 8.3 names, the
+	1. DOS itself, when it offers the LFN API (DOSLFN, a DOS with
+	   built-in long names, the Windows 9x DOS box): passed through,
+	   names in the DOS code page as usual;
+	2. emulation here with the classic calls, i.e. with 8.3 names, the
 	   way the driver has always worked - on DOS without LFN, and on
 	   drives where DOS answers a call with AX = 7100h.
 
-	[os2] lfn = false in GEOS.INI turns 1 and 2 off.
+	[os2] lfn = false in GEOS.INI turns 1 off.
 
 	Most calls map one to one onto a classic call with the same
 	registers; those only get AX rewritten and then go through
@@ -58,8 +55,7 @@ COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 SYNOPSIS:	Emulate an MS-DOS 7 long file name call with 8.3 names.
 
-CALLED BY:	DOSUtilInt21 (BIOS lock held), for AH = 71h calls the host
-		didn't execute
+CALLED BY:	DOSUtilInt21 (BIOS lock held), for AH = 71h calls
 PASS:		registers for INT 21h AX=71xxh
 RETURN:		ZF clear:
 			ax	= classic INT 21h call to issue instead (the
@@ -576,34 +572,8 @@ Resident	ends
 
 Init		segment	resource
 
-COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-		OS2LfnOptions
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-SYNOPSIS:	Options for HIF_FS_ENABLE regarding long file names.
-
-CALLED BY:	OS2HostFsInit
-PASS:		ax	= HIF_API_FS version of the host
-		di	= options so far
-RETURN:		di	= options, with HOSTFS_OPT_LFN if the host offers
-			  long file names and GEOS.INI [os2] lfn isn't false
-DESTROYED:	nothing
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
 os2CatStr	char	'os2', 0
 lfnKeyStr	char	'lfn', 0
-
-OS2LfnOptions	proc	near
-		.enter
-		cmp	ax, HOSTFS_API_VERSION_LFN
-		jb	done
-		call	OS2LfnWanted
-		jc	done
-		ornf	di, HOSTFS_OPT_LFN
-done:
-		.leave
-		ret
-OS2LfnOptions	endp
 
 
 COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -641,10 +611,9 @@ COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 		OS2LfnInit
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-SYNOPSIS:	See whether DOS itself offers the long file name API, for
-		when the BASEBOX host doesn't provide long file names.
+SYNOPSIS:	See whether DOS itself offers the long file name API.
 
-CALLED BY:	OS2Init, after OS2HostFsInit
+CALLED BY:	OS2Init
 PASS:		nothing
 RETURN:		nothing (lfnDos set)
 DESTROYED:	nothing
@@ -662,8 +631,6 @@ fsName		local	16 dup(char)
 		uses	ax, bx, cx, dx, di, ds, es
 		.enter
 		segmov	ds, dgroup, ax
-		tst	ds:[lfnAvail]
-		jnz	done			; the host serves them
 		call	OS2LfnWanted
 		jc	done
 

@@ -100,7 +100,7 @@ minimalLibrary	: kernel swap sound net ui isui motif spool text mailbox \
 		  jpeg giflib gif png htmlimpx n2txt inetmsg extui \
 		  winword8 zlib dirlist minizip idialc eps pdf impex_libs \
 		  thumbdb ftplib flllib sitelist int8087 intx87\
-		  basicdb gridlib gsol treplib hostif ascii \
+		  basicdb gridlib gsol treplib ascii \
 		  rsftool bmptools icmtool
 
 prefLibs	: prefvid prefts preftd \
@@ -173,7 +173,7 @@ otherEnsemble	: conview reader term tedit geofile dirls  \
 #		  nimbus vidmem logibus logiser msbus msser \
 #		  disk xms emm nonts epson9 epson24 sound_std
 
-minimalDriver	: nimbus ms4 ntfat os2 cdrom megafile hostfs \
+minimalDriver	: nimbus ms4 ntfat os2 cdrom megafile \
 		  stream dri gdi keyboard modem gdipointer \
 		  standard winnt parallel serial disk vidmem svga \
 		  vga vga8 vga15 vga16 vga24 ega cga mcga hgc att6300 dscga \
@@ -367,9 +367,6 @@ Installed/Library/Spline:	ui MAKELIB
 
 ssmeta	: Installed/Library/SSMeta
 Installed/Library/SSMeta:	ui math MAKELIB
-
-hostif	: Installed/Library/HostIf
-Installed/Library/HostIf:	kernel MAKELIB
 
 # bsnwav will only be compiled (and is only referenced in WAV) if PRODUCT==NDO2000
 wav	: Installed/Library/Wav
@@ -619,7 +616,7 @@ ms4	: Installed/Driver/IFS/DOS/MS4
 Installed/Driver/IFS/DOS/MS4:		kernel MAKEDRV
 
 os2	: Installed/Driver/IFS/DOS/OS2
-Installed/Driver/IFS/DOS/OS2:		kernel hostif MAKEDRV
+Installed/Driver/IFS/DOS/OS2:		kernel MAKEDRV
 
 ntfat	: Installed/Driver/IFS/DOS/NTFat
 Installed/Driver/IFS/DOS/NTFat:		kernel MAKEDRV
@@ -635,9 +632,6 @@ Installed/Driver/IFS/DOS/CDROM:		kernel MAKEDRV
 
 megafile : Installed/Driver/IFS/GEOS/MegaFile
 Installed/Driver/IFS/GEOS/MegaFile:	kernel MAKEDRV
-
-hostfs	: Installed/Driver/IFS/HostFS
-Installed/Driver/IFS/HostFS:		kernel hostif MAKEDRV
 
 gdi	: Installed/Driver/Keyboard/GDI
 Installed/Driver/Keyboard/GDI:		kernel genpc MAKEDRV
@@ -697,7 +691,7 @@ vga15	: Installed/Driver/Video/VGAlike/VGA15
 Installed/Driver/Video/VGAlike/VGA15:	kernel MAKEDRV
 
 vga16	: Installed/Driver/Video/VGAlike/VGA16
-Installed/Driver/Video/VGAlike/VGA16:	kernel hostif MAKEDRV
+Installed/Driver/Video/VGAlike/VGA16:	kernel MAKEDRV
 
 vga24	: Installed/Driver/Video/VGAlike/VGA24
 Installed/Driver/Video/VGAlike/VGA24:	kernel MAKEDRV
@@ -1409,10 +1403,6 @@ tcpip	: Installed/Driver/Socket/TCPIP
 Installed/Driver/Socket/TCPIP:	netutils socket ansic resolver accpnt \
 				MAKELIB
 
-hsttcpip	: Installed/Driver/Socket/HstTCPIP
-Installed/Driver/Socket/HstTCPIP:	netutils socket ansic resolver accpnt hostif \
-				MAKELIB
-
 ppp	: Installed/Driver/Socket/PPP
 Installed/Driver/Socket/PPP:	netutils ansic accpnt MAKELIB
 
@@ -1425,7 +1415,7 @@ Installed/Appl/Breadbox/BbxBrow:	ui ansic text spool \
 					modem \
 					ibms parentc wav mailhub socket \
 					netutils cookies idialc \
-					ppp  tcpip hsttcpip MAKEAPPL
+					ppp  tcpip MAKEAPPL
 
 # sorry, executing CLEAN in the global makefile is not only bad style, it forces
 # EVERYONE, even people not working on the browser, to compile the whole stuff

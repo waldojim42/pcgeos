@@ -5,7 +5,8 @@ COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 PROJECT:	PC GEOS
 MODULE:		Mouse Driver -- Absolute Generic Mouse Device-dependent routines
 				with Wheel support.
-				Intended for the "Basebox" Dosbox derivat.
+				For any DOS mouse driver that reports absolute
+				coordinates (86Box, VMs, tablets).
 FILE:		ctmabs.asm
 
 AUTHOR:		Adam de Boor, Jul 16, 1991
@@ -76,34 +77,34 @@ mouseExtendedInfo	DriverExtendedInfoTable <
 >
 
 ifdef MOUSE_HAS_WHEEL
-	mouseNameTable	lptr.char	baseboxNativeMouse,
+	mouseNameTable	lptr.char	absNativeMouse,
 					cutemouseNativeMouse
 			lptr.char	0	; null-terminator
 
-	baseboxNativeMouse	chunk.char	'Basebox Mouse', 0
+	absNativeMouse	chunk.char	'Absolute Wheel Mouse', 0
 	cutemouseNativeMouse	chunk.char	'CuteMouse Wheel Mouse (absolute coordinates)', 0
 
 	mouseInfoTable	MouseExtendedInfo	\
-			mask MEI_GENERIC or mask MEI_WHEEL,	; baseboxNativeMouse
+			mask MEI_GENERIC or mask MEI_WHEEL,	; absNativeMouse
 			mask MEI_GENERIC or mask MEI_WHEEL	; cutemouseNativeMouse
 endif
 
 ifdef MOUSE_HAS_WHEEL_KEYS
-	mouseNameTable	lptr.char	baseboxPageMouse,
-					baseboxCursorMouse,
+	mouseNameTable	lptr.char	absPageMouse,
+					absCursorMouse,
 					cutemousePageMouse,
 					cutemouseCursorMouse
 			lptr.char	0	; null-terminator
 
-	baseboxPageMouse	chunk.char	'Basebox Mouse (Wheel: Page Up/Down)', 0
-	baseboxCursorMouse	chunk.char	'Basebox Mouse (Wheel: Cursor Up/Down)', 0
+	absPageMouse	chunk.char	'Absolute Wheel Mouse (Wheel: Page Up/Down)', 0
+	absCursorMouse	chunk.char	'Absolute Wheel Mouse (Wheel: Cursor Up/Down)', 0
 	cutemousePageMouse	chunk.char	'CuteMouse abs. coord. (Wheel: Page Up/Down)', 0
 	cutemouseCursorMouse	chunk.char	'CuteMouse abs. coord. (Wheel: Cursor Up/Down)', 0
 
 
 	mouseInfoTable	MouseExtendedInfo	\
-			mask MEI_GENERIC or mask MEI_WHEEL,	; baseboxPageMouse
-			mask MEI_GENERIC or mask MEI_WHEEL,	; baseboxCursorMouse
+			mask MEI_GENERIC or mask MEI_WHEEL,	; absPageMouse
+			mask MEI_GENERIC or mask MEI_WHEEL,	; absCursorMouse
 			mask MEI_GENERIC or mask MEI_WHEEL,	; cutemousePageMouse
 			mask MEI_GENERIC or mask MEI_WHEEL	; cutemouseCursorMouse
 endif
