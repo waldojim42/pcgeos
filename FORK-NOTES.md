@@ -236,3 +236,22 @@ Known remaining issues:
 * The splash text ("ENSEMBLE") is drawn with overlapping glyphs: font width problem in the
   PM build, not investigated.
 * Memory benefit not measured yet; DOS 4 not tried yet.
+
+## Protected-mode build on the DOS 4 build (2026-12-23, qemu, copy of the DOS4-ATA disk)
+
+GEOS reaches the desktop (800x600, mouse, taskbar) with this CONFIG.SYS (DSKCACHE, CDROM, CDFS
+and IDLE all loaded):
+
+    DEVICE=C:\DOS\HIMEM386.SYS
+    DEVICEHIGH=C:\DOS\DSKCACHE.SYS /ATA=DMA /SIZE=8M /TAGS=XMS
+    DEVICEHIGH=C:\DOS\CDROM.SYS /D:WALDO000
+    DOS=HIGH,UMB
+    BUFFERSHIGH=20
+    FILES=40
+
+* EMS386.SYS must not be loaded: HDPMI16 refuses to run with an EMM386-class manager.
+* FILES=20 (the old value) does NOT work: the loader hangs in real mode executing the vector
+  table / a directory buffer.  FILES=40 works with or without STACKS=9,256.  Running out of
+  file handles should give DOS error 4, not a jump into garbage; this looks like a DOS 4 bug
+  worth a look, but nothing was changed in the DOS 4 repo.
+* HDPMI16.EXE has to be started before LOADER.EXE (it stays resident).
