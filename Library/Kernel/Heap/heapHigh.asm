@@ -300,8 +300,7 @@ EC <	jc	wasNotResident		;if not enough handles, exit with error>
 EC <	push	ds:[bx].HM_addr		;save original address		>
 
 	add	ax,15			;compute # of paragraphs
-	mov	cl,4
-	shr	ax,cl
+	shr	ax,4
 
 	; some vmem stuff..  in case we are changing the size of a
 	; vmem block..
@@ -426,7 +425,7 @@ RETURN:
 	none
 
 DESTROYED:
-	bx
+	ds, es, fs, gs - nulled if pointing to block
 
 REGISTER/STACK USAGE:
 
@@ -447,6 +446,12 @@ MemFree	proc	far
 EC <	call	AssertInterruptsEnabled					>
 EC <	call	ECCheckMemHandleFar					>
 	push	dx
+
+ifdef PROTECTED_MODE
+	; Ensure we don't later pop the selector we're going to free.
+	call	SafeNullSegmentRegs
+endif
+
 	call	EnterHeap		;do generic entry stuff
 	push	ax
 
@@ -462,7 +467,7 @@ EC <	pop	bx							>
 EC <	ERROR_Z	MEM_FREE_PASSED_A_BLOCK_IN_A_VM_FILE			>
 
 	call	DoFree
-
+	
 	pop	ax
 	jmp	ExitHeap		;do generic exit stuff
 
@@ -1323,10 +1328,42 @@ if	ANALYZE_WORKING_SET
 endif
 
 	FastUnLock	ds, bx, ax, NO_NULL_SEG
-
+ifdef PROTECTED_MODE
+	mov	ax, ds:[bx].HM_addr
+	tst	ds:[bx].HM_lockCount
+endif
 	pop	ds
+ifdef PROTECTED_MODE
+	jnz	afterCheck
+	push	bx
+	mov	bx, ds
+	cmp	bx, ax
+	jne	checkES
+	clr	bx
+	mov	ds, bx
+checkES:
+	mov	bx, es
+	cmp	bx, ax
+	jne	checkFS
+	clr	bx
+	mov	es, bx
+checkFS:
+	mov	bx, fs
+	cmp	bx, ax
+	jne	checkGS
+	clr	bx
+	mov	fs, bx
+checkGS:
+	mov	bx, gs
+	cmp	bx, ax
+	jne	checkDone
+	clr	bx
+	mov	gs, bx
+checkDone:
+	pop	bx
+afterCheck:
+endif
 EC <	call	NullSegmentRegisters					>
-
 	; if "ec unlockMove" is on and lockCount is 0 then move the block
 	; (moved after the NullSegmentRegisters to before that happens if
 	; the block reaches a lock count of 0...)
@@ -1360,6 +1397,9 @@ endif
 
 	pop	ax
 	popf
+ifdef PROTECTED_MODE
+	call	SysPreemptIfPending	; do deferred context switch
+endif
 	ret
 
 MemUnlock	endp
@@ -3056,9 +3096,8 @@ GetByteSize	proc	near
 GetByteSize	endp
 
 ParaToByteAX	proc	near
-	mov	cl,4			;shift left four times to multiply by
-	shl	ax,cl			;16 to get number of bytes
-	mov	cx,ax
+	shl	ax,4			;shift left four times to multiply by
+	mov	cx,ax			;16 to get number of bytes
 	ret
 
 ParaToByteAX	endp

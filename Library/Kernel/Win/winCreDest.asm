@@ -758,6 +758,12 @@ EC <	call	ECCheckGStateHandle					>
 	; graphics state passed -- destroy it
 
 	push	ds:[GS_window]		;save window to destroy
+	
+ifdef PROTECTED_MODE
+	clr		bx					; clean state segment for
+								; GPMI version
+	mov		ds, bx
+endif	
 	call	GrDestroyState		;destroy graphics state
 	pop	bx
 	jmp	short WC_doClose
@@ -927,7 +933,11 @@ doValidate:
 afterValidate:
 
 	call	FarVWinTree		; es <- idata
-
+ifdef PROTECTED_MODE
+	clr		di					; clean state segment for
+								; GPMI version
+	mov		ds, di
+endif
 	pop	di			; Get window handle
 	call	WinDecRefCount		; Acknowledge death for WinClose.
 					; If all death acknowledges have come

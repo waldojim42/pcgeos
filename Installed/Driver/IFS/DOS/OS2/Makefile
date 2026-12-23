@@ -22,7 +22,7 @@ LOBJS           =
 LIBNAME         = fsd
 PROTOCONST      = FS
 
-PRODUCTS        = DBCS GB SJISGB
+PRODUCTS        = 
 
 SYSMAKEFILE     = geode.mk
 

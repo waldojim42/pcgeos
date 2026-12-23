@@ -164,8 +164,17 @@ destHigh	catstr	destHead, <h>
 	cmp	destHigh,sigToCheck
 	jz	sigLabel
 endif
+ifndef PROTECTED_MODE
 	tst	destReg				;3 - test for not in memory
 	LONG	jz	???_&myLabel2		;4
+else
+if	ERROR_CHECK
+	tst	destReg
+	ERROR_Z	-1
+endif
+	test	idataReg:[handleReg][HM_flags], mask HF_DISCARDED or mask HF_SWAPPED
+	jnz	???_&myLabel2
+endif
 	inc	idataReg:[handleReg][HM_lockCount]	;24 - lock block
 	INT_ON					;2
 

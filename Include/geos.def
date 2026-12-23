@@ -126,10 +126,10 @@ DESCRIPTION:
 ------------------------------------------------------------------------------@
 
 ;-----------------------------------------------------------------------------
-;		Enable .186 Instructions
+;		Enable .386 Instructions
 ;-----------------------------------------------------------------------------
 
-.186
+.386
 
 ;-----------------------------------------------------------------------------
 ;		Access Control Support
@@ -724,6 +724,41 @@ DoPop	macro	ar1, ar2, ar3, ar4, ar5, ar6, ar7, ar8, ar9, ar10, ar11, ar12
 	pop	ar1
 	DoPop	ar2, ar3, ar4, ar5, ar6, ar7, ar8, ar9, ar10, ar11, ar12
     endif	
+endm
+
+
+
+COMMENT @----------------------------------------------------------------------
+
+	SafePop
+
+	FUNCTION:
+		pops the argument safe, so pops NULL if segment is invalid
+
+-------------------------------------------------------------------------------@
+SafePop	macro	ar1, ar2
+	local exists
+ifdef PROTECTED_MODE
+	pushf
+	push	bp, eax, bx
+
+	mov	bp, sp
+	mov	bx, ss:[bp+10]
+	call	GPMISelectorGetLimitFar
+	jnc	exists
+	clr	bx
+exists:
+	
+	mov	ar1, bx
+
+	mov	bx, ss:[bp+8]
+	mov	ss:[bp+10], bx
+	pop	bp, eax, bx
+	add	sp, 2
+	popf
+else
+	pop	ar1
+endif
 endm
 
 

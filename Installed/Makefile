@@ -10,44 +10,44 @@ MAKELIB	:	.USE
 #if defined(linux)
 	mkdir -p ../$(.TARGET)
 	cd ../$(.TARGET)
-	$(MAKE) -k -I../$(.TARGET) full lib
+	$(MAKE) -I../$(.TARGET) full lib
 #else
 	if not exist  ..\$(.TARGET:S/\//\\/g) mkdir ..\$(.TARGET:S/\//\\/g)
 	cd ..\$(.TARGET:S/\//\\/g)
-	$(MAKE) -k -I..\$(.TARGET:S/\//\\/g) full lib
+	$(MAKE) -I..\$(.TARGET:S/\//\\/g) full lib
 #endif
 
 MAKETOOL:	.USE
 #if defined(linux)
 	mkdir -p ../$(.TARGET)
 	cd ../$(.TARGET)
-	$(MAKE) -k -I../$(.TARGET) full
+	$(MAKE) -I../$(.TARGET) full
 #else
 	if not exist  ..\$(.TARGET:S/\//\\/g) mkdir ..\$(.TARGET:S/\//\\/g)
 	cd ..\$(.TARGET:S/\//\\/g)
-	$(MAKE) -k -I..\$(.TARGET:S/\//\\/g) full
+	$(MAKE) -I..\$(.TARGET:S/\//\\/g) full
 #endif
 
 MAKEDRV:	.USE
 #if defined(linux)
 	mkdir -p ../$(.TARGET)
 	cd ../$(.TARGET)
-	$(MAKE) -k -I../$(.TARGET) full
+	$(MAKE) -I../$(.TARGET) full
 #else
 	if not exist  ..\$(.TARGET:S/\//\\/g) mkdir ..\$(.TARGET:S/\//\\/g)
 	cd ..\$(.TARGET:S/\//\\/g)
-	$(MAKE) -k -I..\$(.TARGET:S/\//\\/g) full
+	$(MAKE) -I..\$(.TARGET:S/\//\\/g) full
 #endif
 
 MAKEAPPL:	.USE
 #if defined(linux)
 	mkdir -p ../$(.TARGET)
 	cd ../$(.TARGET)
-	$(MAKE) -k -I../$(.TARGET) full
+	$(MAKE) -I../$(.TARGET) full
 #else
 	if not exist  ..\$(.TARGET:S/\//\\/g) mkdir ..\$(.TARGET:S/\//\\/g)
 	cd ..\$(.TARGET:S/\//\\/g)
-	$(MAKE) -k -I..\$(.TARGET:S/\//\\/g) full
+	$(MAKE) -I..\$(.TARGET:S/\//\\/g) full
 #endif
 
 MAKESTUB:	.USE
@@ -56,25 +56,39 @@ MAKESTUB:	.USE
 	cd ../$(.TARGET)
 	cd ..
 	export SUBDIRS=$(.TARGET:X*\/Stub\/\\[*\\])
-	$(MAKE) -k -I../$(.TARGET)
+	$(MAKE) -I../$(.TARGET)
 #else
 	if not exist  ..\$(.TARGET:S/\//\\/g) mkdir ..\$(.TARGET:S/\//\\/g)
 	cd ..\$(.TARGET:S/\//\\/g)
 	cd ..
 	set  SUBDIRS=$(.TARGET:X*\/Stub\/\\[*\\])
-	$(MAKE) -k -I..\$(.TARGET:S/\//\\/g)
+	$(MAKE) -I..\$(.TARGET:S/\//\\/g)
 #endif
 
+MAKESTUB32:	.USE
+#if defined(linux)
+	mkdir -p ../$(.TARGET)
+	cd ../$(.TARGET)
+	cd ..
+	export SUBDIRS=$(.TARGET:X*\/Stub32\/\\[*\\])
+	$(MAKE) -I../$(.TARGET)
+#else
+	if not exist  ..\$(.TARGET:S/\//\\/g) mkdir ..\$(.TARGET:S/\//\\/g)
+	cd ..\$(.TARGET:S/\//\\/g)
+	cd ..
+	set  SUBDIRS=$(.TARGET:X*\/Stub32\/\\[*\\])
+	$(MAKE) -I..\$(.TARGET:S/\//\\/g)
+#endif
 
 minimal		: minimalLoader minimalLibrary minimalDriver minimalAppl \
 		  otherEnsemble minimalStub gsetup
 
-minimalLoader	: textLoader VGALoader
+minimalLoader	: textLoader VGALoader textLoader32
 
 #
 # Stubs
 #
-minimalStub	: stub stub_netware stub_wincom
+minimalStub	: stub stub_netware stub_wincom stub32 stub32_netware stub32_wincom
 
 stub		: Installed/Tools/swat/Stub/LowMem
 Installed/Tools/swat/Stub/LowMem:	MAKESTUB
@@ -85,6 +99,14 @@ Installed/Tools/swat/Stub/NetWare:	MAKESTUB
 stub_wincom	: Installed/Tools/swat/Stub/WinCom
 Installed/Tools/swat/Stub/WinCom:	MAKESTUB
 
+stub32		: Installed/Tools/swat/Stub32/LowMem
+Installed/Tools/swat/Stub32/LowMem:	MAKESTUB32
+
+stub32_netware	: Installed/Tools/swat/Stub32/NetWare
+Installed/Tools/swat/Stub32/NetWare:	MAKESTUB32
+
+stub32_wincom	: Installed/Tools/swat/Stub32/WinCom
+Installed/Tools/swat/Stub32/WinCom:	MAKESTUB32
 
 #
 # Libraries
@@ -173,10 +195,9 @@ otherEnsemble	: conview reader term tedit geofile dirls  \
 #		  nimbus vidmem logibus logiser msbus msser \
 #		  disk xms emm nonts epson9 epson24 sound_std
 
-minimalDriver	: nimbus ms4 ntfat os2 cdrom megafile \
-		  stream dri gdi keyboard modem gdipointer \
-		  standard winnt parallel serial disk vidmem svga \
-		  vga vga8 vga15 vga16 vga24 ega cga mcga hgc att6300 dscga \
+minimalDriver	: nimbus ms4 ntfat os2 cdrom megafile stream dri gdi keyboard modem gdipointer \
+		  standard winnt parallel serial disk vidmem \
+		  vga16 \
 		  printerDriver ctm ctmabs imps2 \
 		  ps2 msys msser msbus kbmouse absgen genmouse emm extmem \
 		  xms filestr nonts taskmax bnf sblaster comm spooltd \
@@ -199,6 +220,9 @@ Tools/build/product/bbxensem/gsetup	:	MAKETOOL
 
 textLoader	:	Installed/Loader/Text
 Installed/Loader/Text	:	MAKETOOL
+
+textLoader32	:	Installed/Loader32/Text
+Installed/Loader32/Text	:	MAKETOOL
 
 VGALoader	:	Installed/Loader/VGA
 Installed/Loader/VGA	: 	MAKETOOL
