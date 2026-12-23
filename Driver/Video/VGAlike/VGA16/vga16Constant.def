@@ -32,8 +32,21 @@ IS_BITMAP		=	TRUE	; well, it is, sort of.
 SAVE_UNDER_COUNT	=	0	; Number of save under areas
 
 MULT_RESOLUTIONS	=	TRUE	; driver supports multiple res
-MAX_MASK_BUFFER		=	256	; max size of mask buffer, 
-MAX_POLYGON_EDGE_TABLE	=	1536	; max size of edge table buffer
+;
+; Largest screen this driver supports. The host (basebox) caps its custom
+; mode at 2040x1536 (VESA_SetBaseboxMode); VidSetVESA clamps the size it
+; asks for to these values as well.
+;
+; The buffers below depend on it: lineMaskBuffer holds one bit per pixel
+; of a scan line, polyEdge one word per scan line. They were sized for
+; 1280 pixels and 768 lines; larger DPI screens overran them and
+; overwrote driver variables (currentWin, drawMask, ...) and code.
+;
+VGA16_MAX_WIDTH		=	2040	; pixels
+VGA16_MAX_HEIGHT	=	1536	; scan lines
+
+MAX_MASK_BUFFER		=	(VGA16_MAX_WIDTH + 7) / 8 + 1 ; line mask, bytes
+MAX_POLYGON_EDGE_TABLE	=	VGA16_MAX_HEIGHT	; edge table, entries
 
 ALLOW_BIG_MOUSE_POINTER	=	TRUE	; allow big (double size) mouse pointer
 
@@ -96,6 +109,8 @@ VM_1280x1K_15		enum	VESAMode	; 1280x1024 32K-color (1:5:5:5)
 VM_1280x1K_16		enum	VESAMode	; 1280x1024 64K-color (5:6:5)
 VM_1280x1K_24		enum	VESAMode	; 1280x1024 TrueColor (8:8:8)
 
+VESA_MODE_NONE		=	0xffff			; illegal vesa mode
+
 ;****************************************************************************
 ;	VESA Structures and Constants
 ;****************************************************************************
@@ -107,8 +122,24 @@ VESAInfoBlock	struct
     VIB_caps	byte	4 dup (?)	; video capabilities
     VIB_modes	fptr.word		; pointer to table of modes
 
-	align	256			; pad out to 256 bytes
+	align	512			; pad out to 512 bytes (VBE2+)
 VESAInfoBlock	ends
+
+;
+; DOS block for the VESA BIOS calls: info / mode info buffer at offset 0,
+; real mode stack at the end (see VidGetVesaBuffer). VidExit frees it.
+; The stack must be generous: hardware interrupts that occur while the
+; DPMI host is in real mode for the BIOS call (timer, mouse, ...) are
+; handled on it as well, including the host's switch to protected mode.
+; 512 bytes were not enough and corrupted memory below the block.
+;
+VESA_BUF_SIZE		equ	(size VESAInfoBlock) + 4096
+VESA_DOS_BUFFER		equ	TRUE
+
+VesaSegCache	struct
+    VSC_realSeg	word		; real mode segment mapped
+    VSC_selector	word		; selector for it, 0 if none
+VesaSegCache	ends
 
 VESAModeAttr	record
     :11,				; bits 5-15 reserved
@@ -155,5 +186,12 @@ VESAModeInfo	struct
     VMI_memModel	VESAMemModel	; memory model
     VMI_backSize	byte		; bank size, KB
 
-	align		256		; pad out to 256 bytes
+	align		512		; pad out to 256 bytes
 VESAModeInfo	ends
+
+;
+; Greyscale characters (vga16Grey.asm): buffer for a character converted
+; to 1 bit for the code paths that can't blend.
+;
+GREY_MONO_BUF_SIZE	=	4096
+GREY_ROW_BUF_SIZE	=	128		; 255 pixels, 2 per byte

@@ -335,6 +335,12 @@ useDefault:
 	call	ProcessStartupList
 
 exit:
+ifdef PROTECTED_MODE
+	; ds is initialized to ini key value and the segments
+	; is going to be destroyed here, with will end in an
+	; protection fault.		
+	LoadVarSeg	ds,bx
+endif
 	call	DoneWithString
 	ret
 LoadFontDriver	endp
@@ -639,9 +645,12 @@ REVISION HISTORY:
 	Cheng	12/89		Initial version
 
 -------------------------------------------------------------------------------@
+ifndef PROTECTED_MODE
 nomemFlag	char	'nomem', 0
+endif
 
 LoadMemoryDriver	proc	near
+ifndef PROTECTED_MODE ; XXX: Load only the disk swap driver? -dhunter 11/25/00
 	;
 	; if /nomem passed, load only the disk swap driver.
 	;
@@ -656,11 +665,12 @@ LoadMemoryDriver	proc	near
 	call	LoadEMS				;load EMS if present
 	call	LoadXMS				;load XMS if present
 	call	LoadExtMem			;load ExtMem if present
+endif
 	
-loadDiskDriver:
+loadDiskDriver::
 	mov	si, offset cs:[defaultMemoryName]
 	segmov	ds, cs
-load:
+load::
 	clr	bp				; no callback
 	mov	di, SP_SWAP_DRIVERS
 	mov	cx, SWAP_PROTO_MAJOR
@@ -672,6 +682,7 @@ load:
 LoadMemoryDriver	endp
 
 
+ifndef PROTECTED_MODE ; XXX: Load only the disk swap driver? -dhunter 11/25/00
 
 COMMENT @-----------------------------------------------------------------------
 
@@ -852,7 +863,7 @@ done:
 		.leave
 		ret
 LoadExtMem	endp
-
+endif
 
 
 COMMENT @-----------------------------------------------------------------------
@@ -1145,8 +1156,8 @@ DoneWithString	proc	near
 	mov	bx, ds:[bootInitFileBufHan]
 	tst	bx
 	jz	done
-	call	MemFree
 	clr	ds:[bootInitFileBufHan]
+	call	MemFree
 done:
 	.leave
 	ret

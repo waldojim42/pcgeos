@@ -314,6 +314,11 @@ LONG	jne	callSuper
 	mov	di, VID_ESC_UPDATE_DEVICE
 	call	ds:[si].DIS_strategy
 
+	;push    ax,bx,cx,dx,si,di,bp
+	;mov	di, DR_VID_SHOWPTR
+	;call	ds:[si].DIS_strategy
+	;pop 	ax,bx,cx,dx,si,di,bp
+
 	; update screen coordinates
 	pop	bx
 	pop	si, ds, di
@@ -354,11 +359,11 @@ LONG	jne	callSuper
 	;
 	; send it to all our children
 	;
-	push	cx
+	push	cx, dx
 	mov	cx, di				;cx <- recorded message
 	mov	ax, MSG_VIS_SEND_TO_CHILDREN
 	call	ObjCallInstanceNoLock
-	pop	cx
+	pop	cx, dx
 	pop	ax, cx, dx, di, bx, bp
 
 	push	ax, cx, dx, di, bx, bp
@@ -388,7 +393,6 @@ LONG	jne	callSuper
 	mov	dx, GWNT_HOST_SCREEN_FIELD_SIZE_CHANGE
 	mov	di, mask MF_RECORD
 	call	ObjMessage
-
 	; Send it to the GCN list
 	mov	bx, MANUFACTURER_ID_GEOWORKS
 	mov	ax, GCNSLT_HOST_NOTIFICATIONS

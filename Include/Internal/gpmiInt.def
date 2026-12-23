@@ -45,7 +45,12 @@ GPMISelectorFlags record
 	; is modifiable)
 	GPMISF_isCode:1
 	GPMISF_isNotPresent:1
-	:5
+
+	; Selector belongs to the loader itself (allocated before the kernel
+	; was loaded). Such selectors survive a system restart; everything
+	; else is freed by GPMIFreeNonResident.
+	GPMISF_resident:1
+	:4
 GPMISelectorFlags end
 
 ; GPMISelector declares an entry per selector for containing additional
@@ -95,10 +100,18 @@ DPMI_FUNC_CREATE_CODE_DESCRIPTOR_ALIAS		= 000Ah
 DPMI_FUNC_GET_DESCRIPTOR			= 000Bh
 DPMI_FUNC_SET_DESCRIPTOR			= 000Ch
 
+DPMI_FUNC_ALLOCATE_DOS_MEMORY_BLOCK		= 0100h
+DPMI_FUNC_FREE_DOS_MEMORY_BLOCK			= 0101h
+
+DPMI_FUNC_ALLOCATE_REAL_MODE_CALLBACK	= 0303h
+DPMI_FUNC_FREE_REAL_MODE_CALLBACK		= 0304h
+
 DPMI_FUNC_GET_EXCEPTION_HANDLER			= 0202h
 DPMI_FUNC_SET_EXCEPTION_HANDLER			= 0203h
 DPMI_FUNC_GET_PROTECTED_MODE_INTERRUPT_HANDLER	= 0204h
 DPMI_FUNC_SET_PROTECTED_MODE_INTERRUPT_HANDLER	= 0205h
+
+DPMI_FUNC_REAL_INTERRUPT			= 0300h
 
 DPMI_FUNC_GET_MEMORY_INFORMATION		= 0500h
 DPMI_FUNC_ALLOCATE_MEMORY_BLOCK			= 0501h

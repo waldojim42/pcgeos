@@ -64,6 +64,9 @@ endif
 
 resource kcode fixed code read-only
 
+ifdef PROTECTED_MODE
+resource IRQCode fixed code read-only
+endif
 
 ifdef	GP_SYS_HAS_BITMAPS
 resource SysBitmapResource fixed lmem read-only
@@ -116,9 +119,9 @@ resource C_Graphics code read-only shared
 resource GrWinBlt code read-only shared
 resource VMOpenCode code read-only shared
 resource BIOSSeg code read-only shared
-resource C_Common code read-only shared
+resource C_Common fixed code read-only shared
 resource C_System code read-only shared
-resource GraphicsObscure code read-only shared
+resource GraphicsObscure fixed code read-only shared
 resource GraphicsFonts code read-only shared
 resource FileenumCode code read-only shared
 resource GraphicsAllocBitmap code read-only shared
@@ -2557,3 +2560,43 @@ export GRSETTEXTDIRECTION
 endif
 
 incminor MouseWheelSupport
+
+incminor ProtectedMode
+ifdef PROTECTED_MODE
+export SysMapRealSegment
+export SysAllocCodeAlias
+export SysFreeCodeAlias
+export SysUnmapRealSegment
+export SysRealInterrupt
+export SysAllocDOSBlock
+export SysFreeDOSBlock
+export SysAllocRealModeCallback
+export SysFreeRealModeCallback
+else
+export NoPMSupportError as SysMapRealSegment
+export NoPMSupportError as SysAllocCodeAlias
+export NoPMSupportError as SysFreeCodeAlias
+export NoPMSupportError as SysUnmapRealSegment
+export NoPMSupportError as SysRealInterrupt
+export NoPMSupportError as SysAllocDOSBlock
+export NoPMSupportError as SysFreeDOSBlock
+export NoPMSupportError as SysAllocRealModeCallback
+export NoPMSupportError as  SysFreeRealModeCallback
+endif
+
+#
+# Font buffer limits and character data size: the size limit of a font
+# buffer is a property of the buffer (format), see FontDrGetMaxBufSize.
+#
+incminor FontBufLimits
+export FontDrGetMaxBufSize
+export FontDrCharDataSize
+export FONTDRGETMAXBUFSIZE
+export FONTDRCHARDATASIZE
+
+#
+# Greyscale text: a video driver that draws greyscale characters
+# registers itself.
+#
+incminor GreyTextDriver
+export GrSetGreyTextDriver

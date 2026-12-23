@@ -38,8 +38,26 @@ DIR (ENVAR(layoutCoreRoot)) {
 	# version.txt
 	#
 
-	IF (fg == "") {
-		TEMPLATE Tools/build/product/bbxensem/Images/VERSION.TXT GFS LOCALPC
+	IF (nt) {
+		TEMPLATE	Tools/build/product/bbxensem/Template/s.bat ROMDISK
+		TEMPLATE	Tools/build/product/bbxensem/Template/ss.bat ROMDISK
+	}
+	TEMPLATE  Tools/build/product/bbxensem/Template/ENSEMBLE.BAT ROMDISK
+	TEMPLATE  Tools/build/product/bbxensem/Template/GO.BAT ROMDISK
+	Tools/build/product/bbxensem/Template/HDPMI16.EXE ROMDISK
+
+	IF (nt) {
+		Loader32/Text/{dbcs}/loader{ec}.exe LOCALPC
+		Tools/build/product/bbxensem/Template/splash.scr LOCALPC
+		# send NT swat stub down
+		Tools/swat/Stub32/LowMem/{dbcs}/swat.exe ROMDISK
+	} ELSE {
+		Loader32/Text/loader{ec}.exe LOCALPC
+                IF (demo) {
+			Tools/build/product/bbxensem/Demo/splash.scr LOCALPC
+		} ELSE {
+                	Tools/build/product/bbxensem/Template/splash.scr LOCALPC
+		}
 	}
 
 	#
@@ -127,8 +145,8 @@ DIR (ENVAR(layoutCoreRoot)) {
 		# 	Library/GDI/GenPC/WIN32{dbcs}/gdi{ec}.geo GFS
 		# }
 
-		Library/Kernel/{dbcs}/geos{ec}.geo GFS LOCALPC
-		Library/User/{dbcs}/ui{ec}.geo GFS LOCALPC
+		Library/Kernel/geos{ec}.geo XIP=XIP LOCALPC
+		Library/User/ui{ec}.geo XIP=XIP LOCALPC
 
 		#
 		# NewsReader libraries
@@ -311,6 +329,8 @@ DIR (ENVAR(layoutCoreRoot)) {
 		}
 
 		DIR (fs) {
+			Driver/IFS/DOS/OS2/os2{ec}.geo XIP=XIP LOCALPC
+			Driver/IFS/DOS/MS4/ms4{ec}.geo XIP=XIP LOCALPC
 			# the nt build won't run with this in it
 			# if (!nt) {
 			Driver/IFS/DOS/NTFat/ntfat{ec}.geo GFS LOCALPC

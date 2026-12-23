@@ -2,3 +2,4 @@
 */Driver/Power/* power POWER
 */Driver/Video/* video VIDEO
 */Driver/IFS/* fsd FS
+*/Driver/Stream/Serial/* serial SERIAL
