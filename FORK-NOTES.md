@@ -382,3 +382,44 @@ ENSEMBLE.BAT and GO.BAT start HDPMI16 before the loader.
 Needs in CONFIG.SYS: HIMEM (or another XMS driver), FILES=100, and no EMM386
 or EMS386. Not in this build: VGA/SVGA/EGA/CGA video drivers, mslf.geo,
 tif.geo (the branch does not build them), networking in protected mode.
+
+## Protected-mode networking works (2026-12-24)
+
+The native RTL8139 driver (Driver/Socket/EtherRTL) now carries a whole browsing session in protected mode.
+Tested in qemu (rtl8139 NIC, user-mode networking) on a copy of the DOS 4 disk under HDPMI16: DHCP gives
+10.0.2.15, ARP, DNS (10.0.2.3), a full TCP session to port 80, and WebMagick renders http://www.bluewaysw.de/.
+Not tested on 86Box or real hardware.
+
+Three bugs, all invisible in real mode, were behind the failures after the driver's DR_EXIT:
+
+1. **TCPIP: stale segment registers into GeodeFreeDriver** (the GPMI-02 fault in the kernel's PopAll).
+   GeodeFreeDriver pushes every register and pops them again after freeing the driver's blocks. Callers
+   held the driver's own info segment in ES (from GeodeInfoDriver), or a block they had just unlocked, in
+   DS. In real mode the stale value is harmless; in protected mode the selector is gone and loading it
+   faults. All four call sites now use the `FreeLinkDriver` macro (tcpip.def), which in protected mode
+   loads DS and ES with TCPIP's own data block first. A check done before the call (`verr`) is NOT enough:
+   the driver's info segment is valid at call time and only freed during the call.
+   A side effect: DS/ES come back holding the data block. `LinkResolveLinkAddr` needs its own DS after the
+   unload, so it saves and restores it. (My first version of the macro cleared DS unconditionally and
+   made every name lookup arrive empty at the resolver; that is how this was found.)
+2. **Resolver: empty DNS server list.** `SlistInitialize` adds the DHCP DNS servers after checking they
+   are not already in the list. It took the element count into CX and looped with `loopne`. With an empty
+   list CX is 0, `loopne` wraps to 65535 and the loop walks off the end of the block. Real mode reads
+   garbage until it happens to stop; protected mode faults on the segment limit (page fault, exception 0E).
+   Fixed with a `jcxz` guard. The second loop also compared against `dhcpDns1` where it meant `dhcpDns2`,
+   so the second DNS server could never be added. Fixed too.
+3. Not a bug but worth knowing: libraries and drivers need `.ioenable` before using I/O instructions, even
+   for debug output on port 0E9h. There is no `.iodisable`.
+
+How it was found: breadcrumbs written to port 0E9h (qemu `-debugcon file:`), a packet capture
+(`-object filter-dump`), and searching the installed geodes for the bytes of the faulting instruction to
+learn which one it was in (it was RESOLVER.GEO, not the network driver or the kernel).
+
+Tried and not needed: making EtherClientUnregister wait for the driver thread to finish MSG_META_DETACH
+before returning. The fault it was meant for turned out to be the resolver. The race is still real in
+principle (the thread's handler lives in the driver's code), so it stays a candidate if a fault shows up
+there later.
+
+Still open for the network: the driver is not in the product filetree or net.ini yet; no multi-card
+support; no hot-plug; EtherPKT (packet-driver clients) still needs real-mode callbacks in protected mode.
+

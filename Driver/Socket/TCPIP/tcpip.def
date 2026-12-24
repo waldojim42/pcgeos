@@ -596,3 +596,29 @@ TCPIP_DISCARDING_INPUT_BUFFER			enum	Warnings
 ; Maximum number of input packets awaiting TCP processing has been
 ; reached.  Packets are discarded until TCP processes some packets.
 ;
+
+;
+; FreeLinkDriver - free a link driver.
+;
+; GeodeFreeDriver pushes all registers, frees the driver's blocks and pops
+; them again. A caller can be holding a segment that is freed in the process:
+; the driver's own info segment (from GeodeInfoDriver), or a block it has just
+; unlocked. In real mode that is harmless. In protected mode the popped
+; selector no longer exists and loading it into DS or ES faults. A check at
+; call time cannot catch it, because the selector is still valid then.
+;
+; So, in protected mode, DS and ES are replaced by our own data block, which
+; is always valid, before the call. They come back from the call holding that
+; block. A caller that needs its own DS afterwards has to save and restore it
+; itself (see LinkResolveLinkAddr). Real mode keeps the plain call.
+;
+FreeLinkDriver	macro
+ifdef	PROTECTED_MODE
+		push	ax, bx
+		mov	bx, handle dgroup
+		call	MemDerefDS
+		call	MemDerefES
+		pop	ax, bx
+endif
+		call	GeodeFreeDriver
+		endm

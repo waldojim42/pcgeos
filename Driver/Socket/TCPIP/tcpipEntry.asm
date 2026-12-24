@@ -2895,7 +2895,7 @@ closed:
 	    call    LinkUnloadLinkDriverFar
 	    jmp delete
 notMain:
-		call	GeodeFreeDriver
+		FreeLinkDriver
 	;
 	; If not main link driver, delete link entry.
 	;

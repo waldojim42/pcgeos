@@ -1064,6 +1064,13 @@ unlockCacheUseSbelt:
 
 	; First check if the server is already in the list
 		call	ChunkArrayGetCount
+	;
+	; An empty list has nothing to compare with. Without this test loopne
+	; would start from cx = 0, wrap to 65535 and walk off the end of the
+	; block. Real mode just reads garbage there, protected mode faults on
+	; the segment limit.
+	;
+		jcxz	append1
 		clr	ax
 		call	ChunkArrayElementToPtr
 checkNext1:
@@ -1071,7 +1078,7 @@ checkNext1:
 		je	checkServer2
 		add	di, size SlistElement
 		loopne	checkNext1
-		
+append1:
 	; *ds:si = ChunkArray, ax = element size
 	; return: ds:di = block
 		call	ChunkArrayAppend
@@ -1097,14 +1104,15 @@ checkServer2:
 
 	; First check if the server is already in the list
 		call	ChunkArrayGetCount
+		jcxz	append2			; empty list, see above
 		clr	ax
 		call	ChunkArrayElementToPtr
 checkNext2:
-		cmpdw	ds:[di].SE_address, es:[dhcpDns1], ax
+		cmpdw	ds:[di].SE_address, es:[dhcpDns2], ax
 		je	noServersFromDhcp
 		add	di, size SlistElement
 		loopne	checkNext2
-
+append2:
 		call	ChunkArrayAppend
 		jc	noServersFromDhcp
 EC <		tst	ds:[di].SE_flags				>

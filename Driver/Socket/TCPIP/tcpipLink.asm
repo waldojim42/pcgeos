@@ -442,7 +442,7 @@ EC <		ERROR_C TCPIP_INTERNAL_ERROR 	; link value out of bounds!	>
 EC <		tst	dx						>
 EC <		ERROR_E TCPIP_INTERNAL_ERROR	; missing drvr handle!	>	
 		mov	bx, dx				; bx = driver handle
-		call	GeodeFreeDriver
+		FreeLinkDriver
 	;
 	; Remove entry from link table and find out how many are left.
 	; Do NOT remove the main link entry!
@@ -756,8 +756,16 @@ EC <		ERROR_E TCPIP_INTERNAL_ERROR	; should be non-zero 	>
 		mov	di, DR_SOCKET_RESOLVE_ADDR
 		call	PROCCALLFIXEDORMOVABLE_PASCAL	
 
+	;
+	; LinkUnloadLinkDriver can hand back DS holding our own data block (see
+	; FreeLinkDriver), but DS is the caller's address buffer and is used below.
+	;
+		push	ds
 		pushf
 		call	LinkUnloadLinkDriver
+		popf
+		pop	ds
+		pushf
 	;
 	; Get access point ID.
 	;
@@ -957,7 +965,7 @@ closed:
 	    call    LinkUnloadLinkDriver
 	    jmp delete
 notMain:
-		call	GeodeFreeDriver
+		FreeLinkDriver
 	;
 	; Delete entries for all links other than the loopback and main
 	; link.  
@@ -1935,7 +1943,7 @@ LinkUnloadLinkDriverFar	proc	far
 LinkUnloadLinkDriverFar	endp
 
 LinkUnloadLinkDriver    proc    near
-		call	GeodeFreeDriver
+		FreeLinkDriver
 		ret
 LinkUnloadLinkDriver    endp
 
