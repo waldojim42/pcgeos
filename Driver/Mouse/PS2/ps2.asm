@@ -46,6 +46,10 @@ include		Internal/interrup.def
 include		Internal/dos.def	; for equipment configuration...
 include		system.def
 
+ifdef	PROTECTED_MODE
+include		gpmi.def		; PMRealModeRegister
+endif
+
 ifdef	CHECK_MOUSE_AFTER_POWER_RESUME
 include		Internal/powerDr.def
 include		ui.def
@@ -196,6 +200,18 @@ ifdef	CHECK_MOUSE_AFTER_POWER_RESUME
 errorDialogOnScreen	BooleanByte	BB_FALSE
 endif
 
+ifdef	PROTECTED_MODE
+;
+; In protected mode the BIOS cannot call our handler directly (it is a
+; protected mode address).  The BIOS is given a real mode callback address,
+; that the DPMI host forwards to MouseRMCallback.  The register structure
+; is the one the host fills in for each call.
+;
+mouseRMRegs	PMRealModeRegister <>
+mouseRMSeg	word			; real mode callback address,
+mouseRMOff	word			;  0:0 if none allocated
+endif
+
 udata		ends
 
 MDHStatus	record
@@ -261,6 +277,48 @@ MouseDevHandler	proc	far	deltaZ:sbyte,
 				deltaX:sbyte,
 				:byte,		; FFE
 				status:MDHStatus
+		uses	ax, bx
+		.enter
+		mov	al, ss:[status]
+		mov	bl, ss:[deltaX]
+		mov	bh, ss:[deltaY]
+		call	MouseHandlePacket
+		.leave
+		ret
+MouseDevHandler	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		MouseHandlePacket
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Turn one packet from the BIOS into mouse events.  This is the
+		body of the handler, so that the real mode handler and the
+		protected mode callback share it.
+
+CALLED BY:	MouseDevHandler, MouseRMCallback
+PASS:		al	= status byte (MDHStatus)
+		bl	= delta X
+		bh	= delta Y
+RETURN:		Nothing
+DESTROYED:	Nothing
+
+PSEUDO CODE/STRATEGY:
+	Overflow is ignored.
+
+	For delta Y, positive => up, which is the opposite of what we think
+
+KNOWN BUGS/SIDE EFFECTS/IDEAS:
+	Some BIOSes rely on DS not being altered, while others do not.
+	To err on the side of safety, we save everything we biff.
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	ardeb	10/12/89	Initial version
+	fork	12/23/26	Split out of MouseDevHandler (protected mode)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+MouseHandlePacket	proc	near
 		uses	ds, ax, bx, cx, dx, si, di
 		.enter
 	;
@@ -269,17 +327,14 @@ MouseDevHandler	proc	far	deltaZ:sbyte,
 		call	SysEnterInterrupt
 
 if	LOG_EVENTS
-		segmov	ds, dgroup, bx
-		mov	bx, ds:[index]
-		mov	al, ss:[deltaY]
-		mov	ds:ydeltas[bx], al
-		mov	al, ss:[deltaX]
-		mov	ds:xdeltas[bx], al
-		mov	al, ss:[status]
-		mov	ds:statii[bx], al
-		inc	bx
-		andnf	bx, length ydeltas - 1
-		mov	ds:[index], bx
+		segmov	ds, dgroup, si
+		mov	si, ds:[index]
+		mov	ds:ydeltas[si], bh
+		mov	ds:xdeltas[si], bl
+		mov	ds:statii[si], al
+		inc	si
+		andnf	si, length ydeltas - 1
+		mov	ds:[index], si
 endif
 
 	;
@@ -288,18 +343,19 @@ endif
 	; XXX: verify sign against bits in status byte to confirm its validity?
 	; what if overflow bit is set?
 	;
-		mov	al, ss:[deltaY]
+		push	ax			; the status
+		mov	al, bh
 		cbw
 		xchg	dx, ax			; (1-byte inst)
 
-		mov	al, ss:[deltaX]
+		mov	al, bl
 		cbw
 		xchg	cx, ax			; (1-byte inst)
+		pop	ax			; al = status
 	;
 	; Fetch the status, copying the middle and right button bits
 	; into BH.
 	;
-		mov	al, ss:[status]
 		test	al, mask MDHS_Y_OVERFLOW or mask MDHS_X_OVERFLOW
 		jnz	packetDone	; if overflow, drop the packet on the
 					;  floor, since the semantics for such
@@ -361,7 +417,177 @@ packetDone:
 	; 
 		.leave
 		ret
-MouseDevHandler	endp
+MouseHandlePacket	endp
+
+ifdef	PROTECTED_MODE
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		MouseRMCallback
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	The protected mode end of the real mode callback that the BIOS
+		calls for each mouse packet.
+
+CALLED BY:	DPMI host, when the BIOS far calls the callback address
+PASS:		ds:esi	= real mode stack (ss:sp)
+		es:edi	= the register structure (mouseRMRegs), with the real
+			  mode registers at the time of the call
+		interrupts disabled, on the host's stack
+RETURN:		by IRET, after changing the structure so that the real mode
+		caller gets a far return
+DESTROYED:	Nothing the host cares about
+
+PSEUDO CODE/STRATEGY:
+	On the real mode stack, as for MouseDevHandler:
+		+0 return ip, +2 return cs, +4 z, +6 y, +8 x, +10 status
+	The caller pops its arguments: we only do a far return.
+
+KNOWN BUGS/SIDE EFFECTS/IDEAS:
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+MouseRMCallback	proc	far
+		cld
+		push	ds, es, ax, bx, si, di
+		mov	ax, ds:[si+0]
+		mov	es:[di].PMRMR_ip, ax
+		mov	ax, ds:[si+2]
+		mov	es:[di].PMRMR_cs, ax
+		add	es:[di].PMRMR_sp, 4	; far return, caller cleans up
+		mov	al, ds:[si+10]		; status
+		mov	bl, ds:[si+8]		; delta X
+		mov	bh, ds:[si+6]		; delta Y
+		call	MouseHandlePacket
+		pop	ds, es, ax, bx, si, di
+		iret
+MouseRMCallback	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		MouseDevSetHandler
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Tell the BIOS (INT 15h, AX = C207h) where to send the mouse
+		packets: to our real mode callback, or nowhere.  The call has
+		to be made in real mode, as it passes a real mode address in
+		ES:BX.
+
+CALLED BY:	MouseDevInit, MouseDevExit
+PASS:		dl	= non-zero to install the handler, zero to remove it
+RETURN:		carry set if the callback could not be allocated
+DESTROYED:	nothing
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+MouseDevSetHandler	proc	far
+		uses	ax, bx, cx, dx, si, di, ds, es
+regs		local	PMRealModeRegister
+hSeg		local	word
+hOff		local	word
+		.enter
+		mov	ax, segment dgroup
+		mov	ds, ax
+		clr	ss:[hSeg]		; handler for the BIOS: none
+		clr	ss:[hOff]
+		tst	dl
+		jz	callBIOS
+		mov	ax, ds:[mouseRMSeg]
+		tst	ax
+		jnz	haveCallback
+	;
+	; Allocate the real mode callback: ds:esi = our procedure, and
+	; cx:dx = the register structure the host fills in for it.
+	;
+		mov	cx, ds
+		mov	dx, offset dgroup:mouseRMRegs
+		mov	ax, segment Resident
+		mov	ds, ax
+		xor	esi, esi
+		mov	si, offset Resident:MouseRMCallback
+		xor	edi, edi
+		call	SysAllocRealModeCallback	; cx:dx = real mode address
+		jc	done
+		mov	ax, segment dgroup
+		mov	ds, ax
+		mov	ds:[mouseRMSeg], cx
+		mov	ds:[mouseRMOff], dx
+haveCallback:
+		mov	ax, ds:[mouseRMSeg]
+		mov	ss:[hSeg], ax
+		mov	ax, ds:[mouseRMOff]
+		mov	ss:[hOff], ax
+callBIOS:
+	;
+	; INT 15h in real mode: ax = C207h, es:bx = handler (0:0 for none).
+	;
+		cld
+		segmov	es, ss, ax
+		lea	di, ss:regs
+		mov	cx, size PMRealModeRegister
+		xor	al, al
+		rep	stosb			; all registers zero, flags too
+		mov	ax, ss:[hSeg]
+		mov	ss:[regs.PMRMR_es], ax
+		xor	eax, eax
+		mov	ax, ss:[hOff]
+		mov	ss:[regs.PMRMR_ebx], eax
+		mov	ax, MOUSE_SET_HANDLER
+		mov	ss:[regs.PMRMR_eax], eax
+		lea	di, ss:regs
+		mov	dx, ss
+		mov	es, dx
+		clr	cx
+		clr	bh
+		mov	bl, 15h
+		call	SysRealInterrupt
+		clc
+done:
+		.leave
+		ret
+MouseDevSetHandler	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		MouseDevFreeCallback
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Give the real mode callback back to the DPMI host (it has only
+		a few).  The BIOS must not have it any more.
+
+CALLED BY:	MouseDevExit
+PASS:		nothing
+RETURN:		nothing
+DESTROYED:	nothing
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+MouseDevFreeCallback	proc	far
+		uses	ax, cx, dx, ds
+		.enter
+		mov	ax, segment dgroup
+		mov	ds, ax
+		mov	cx, ds:[mouseRMSeg]
+		jcxz	done
+		mov	dx, ds:[mouseRMOff]
+		clr	ds:[mouseRMSeg]
+		clr	ds:[mouseRMOff]
+		call	SysFreeRealModeCallback
+done:
+		.leave
+		ret
+MouseDevFreeCallback	endp
+
+endif	; PROTECTED_MODE
 
 Init	segment	resource
 
@@ -403,10 +629,18 @@ MouseDevInit	proc	far
 		mov	bh, MOUSE_RES_8_PER_MM
 		int	15h
 
+ifdef	PROTECTED_MODE
+		;
+		; The BIOS needs a real mode address, see MouseRMCallback.
+		;
+		mov	dl, TRUE
+		call	MouseDevSetHandler
+else
 		segmov	es, <segment Resident>
 		mov	bx, offset Resident:MouseDevHandler
 		mov	ax, MOUSE_SET_HANDLER
 		int	15h
+endif
 
 		mov	ax, MOUSE_ENABLE_DISABLE
 		mov	bh, 1		; Enable it please
@@ -471,10 +705,16 @@ endif	; CHECK_MOUSE_AFTER_POWER_RESUME
 		mov	bh, 0		; Disable it please
 		int	15h
 		
+ifdef	PROTECTED_MODE
+		clr	dl			; no handler
+		call	MouseDevSetHandler
+		call	MouseDevFreeCallback
+else
 		clr	bx
 		mov	es, bx
 		mov	ax, MOUSE_SET_HANDLER
 		int	15h
+endif
 		ret
 MouseDevExit	endp
 
