@@ -133,6 +133,10 @@ VESAInfoBlock	ends
 ; handled on it as well, including the host's switch to protected mode.
 ; 512 bytes were not enough and corrupted memory below the block.
 ;
+VESA_MODE_LFB		equ	4000h		; set mode: use the linear
+						;  frame buffer
+VESA_MODEATTR_LFB	equ	0080h		; mode attribute: LFB available
+
 VESA_BUF_SIZE		equ	(size VESAInfoBlock) + 4096
 VESA_DOS_BUFFER		equ	TRUE
 
@@ -185,6 +189,20 @@ VESAModeInfo	struct
     VMI_nbanks		byte		; number of memory banks
     VMI_memModel	VESAMemModel	; memory model
     VMI_backSize	byte		; bank size, KB
+    ; VBE 2.0 additions (offsets 1Dh..2Bh of the mode information block)
+    VMI_imagePages	byte		; number of image pages
+    VMI_rsvd1		byte
+    VMI_redSize		byte		; direct colour field sizes / positions
+    VMI_redPos		byte
+    VMI_greenSize	byte
+    VMI_greenPos	byte
+    VMI_blueSize	byte
+    VMI_bluePos		byte
+    VMI_rsvdSize	byte
+    VMI_rsvdPos		byte
+    VMI_directInfo	byte
+    VMI_physLo		word		; linear frame buffer address, low
+    VMI_physHi		word		;  and high word
 
 	align		512		; pad out to 256 bytes
 VESAModeInfo	ends

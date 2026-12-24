@@ -123,6 +123,8 @@ GPMIVectorTable	fptr \
 		GPMIRealModeCallback,
 		GPMIFreeRealModeCallback,
 		LoaderRestartSystem,	; GPMI_CALL_RESTART_LOADER (main.asm)
+		GPMISetSegmentBase,
+		GPMIGetSegmentBase,
 		0  ; Last one must be a null pointer (to mark end of table)
 
 ; Given a selector, find the offset to the GPMISelector in 
@@ -1561,6 +1563,56 @@ GPMIGetDescriptor	proc far
 	int	31h
 	ret
 GPMIGetDescriptor	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		GPMISetSegmentBase
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Change the base address of a selector.  A video driver uses
+		it to move a 64K window over a linear frame buffer, so this
+		has to be quick: one DPMI call and nothing else.
+CALLED BY:	Kernel (SysSetSegmentBase)
+PASS:		bx	= selector
+		cx:dx	= new linear base address
+RETURN:		carry clear if success, else set for failed.
+DESTROYED:	nothing but ax
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+GPMISetSegmentBase	proc far
+	mov	ax, DPMI_FUNC_SET_DESCRIPTOR_BASE
+	int	31h
+	ret
+GPMISetSegmentBase	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		GPMIGetSegmentBase
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Get the linear base address of a selector.  After mapping
+		physical memory, this is the address the DPMI host chose, which
+		is not necessarily the physical address.
+CALLED BY:	Kernel (SysGetSegmentBase)
+PASS:		bx	= selector
+RETURN:		cx:dx	= linear base address
+		carry clear if success, else set for failed.
+DESTROYED:	nothing but ax
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+GPMIGetSegmentBase	proc far
+	mov	ax, DPMI_FUNC_GET_SEGMENT_BASE
+	int	31h
+	ret
+GPMIGetSegmentBase	endp
 
 COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 		GPMISetDescriptor

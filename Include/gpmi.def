@@ -64,6 +64,8 @@ GPMI_CALL_FREE_DOS_BLOCK		enum	GPMICallType
 GPMI_CALL_ALLOCATE_REAL_MODE_CALLBACK	enum	GPMICallType
 GPMI_CALL_FREE_REAL_MODE_CALLBACK		enum	GPMICallType
 GPMI_CALL_RESTART_LOADER		enum	GPMICallType
+GPMI_CALL_SET_SEGMENT_BASE		enum	GPMICallType
+GPMI_CALL_GET_SEGMENT_BASE		enum	GPMICallType
 ; GPMI_CALL_RESTART_LOADER is not a DPMI service as such: it must be
 ; JUMPED to (it never returns) from EndGeos once the system has shut down
 ; completely for SST_RESTART. The resident loader frees all memory and

@@ -2600,3 +2600,17 @@ export FONTDRCHARDATASIZE
 #
 incminor GreyTextDriver
 export GrSetGreyTextDriver
+
+#
+# Linear frame buffer support for protected mode video drivers.
+#
+incminor ProtectedModeVideo
+ifdef PROTECTED_MODE
+export SysMapPhysicalAddress
+export SysSetSegmentBase
+export SysGetSegmentBase
+else
+export NoPMSupportError as SysMapPhysicalAddress
+export NoPMSupportError as SysSetSegmentBase
+export NoPMSupportError as SysGetSegmentBase
+endif

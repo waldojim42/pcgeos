@@ -2931,6 +2931,103 @@ GPMIMapRealSegment       proc    near
                 ret
 GPMIMapRealSegment       endp
 
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		SysMapPhysicalAddress
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Create a data selector for an area of physical memory (for
+		example a linear frame buffer above 1 MB).  Free it with
+		SysUnmapRealSegment.
+
+CALLED BY:	GLOBAL (video drivers)
+PASS:		bx:cx	- physical address
+		si:di	- size in bytes
+RETURN:		ax	- selector, carry clear; or ax = 0 and carry set
+DESTROYED:	none
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+SysMapPhysicalAddress	proc	far
+		uses	bx, ds, es, bp
+		.enter
+		LoadVarSeg	ds
+		les	bp, ds:[loaderVars].KLV_GPMIVectorTable
+		call	{fptr}es:[bp+GPMI_CALL_MAP_PHYSICALL_ADDRESS]
+		mov	ax, bx			; selector (0 if it failed)
+		.leave
+		ret
+SysMapPhysicalAddress	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		SysSetSegmentBase
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Change the base address of a data selector (DPMI 0007h
+		through the loader).  A video driver uses it to move a 64K
+		window over a linear frame buffer.
+
+		The caller must reload any segment register that holds the
+		selector, to pick up the new base.
+
+CALLED BY:	GLOBAL (video drivers)
+PASS:		ax	- selector
+		cx:dx	- new linear base address
+RETURN:		carry set if the descriptor could not be changed
+DESTROYED:	ax
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+SysSetSegmentBase	proc	far
+		uses	bx, ds, es, bp
+		.enter
+		mov	bx, ax			; bx = selector
+		LoadVarSeg	ds
+		les	bp, ds:[loaderVars].KLV_GPMIVectorTable
+		call	{fptr}es:[bp+GPMI_CALL_SET_SEGMENT_BASE]
+		.leave
+		ret
+SysSetSegmentBase	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		SysGetSegmentBase
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	Get the linear base address of a data selector.  For a
+		selector from SysMapPhysicalAddress it is the address the DPMI
+		host mapped the memory at, which can differ from the physical
+		address.
+
+CALLED BY:	GLOBAL (video drivers)
+PASS:		ax	- selector
+RETURN:		cx:dx	- linear base address
+		carry set if it failed
+DESTROYED:	ax
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+SysGetSegmentBase	proc	far
+		uses	bx, ds, es, bp
+		.enter
+		mov	bx, ax			; bx = selector
+		LoadVarSeg	ds
+		les	bp, ds:[loaderVars].KLV_GPMIVectorTable
+		call	{fptr}es:[bp+GPMI_CALL_GET_SEGMENT_BASE]
+		.leave
+		ret
+SysGetSegmentBase	endp
+
 GPMIRealModeCallbackFar	proc	far
 				push	es
 				LoadVarSeg	es

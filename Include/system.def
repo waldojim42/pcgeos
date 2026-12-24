@@ -802,6 +802,40 @@ global	SysFreeDOSBlock:far
 global	SysAllocRealModeCallback:far
 global	SysFreeRealModeCallback:far
 
+global	SysMapPhysicalAddress:far
+;
+; Return a writable data selector for an area of physical memory, e.g. a
+; linear frame buffer.  Free it with SysUnmapRealSegment.
+;
+; Pass:		bx:cx - physical address
+;		si:di - size in bytes
+; Return:	ax - selector, carry clear; or ax = 0, carry set
+; Destroyed:	none
+;
+
+global	SysSetSegmentBase:far
+;
+; Change the base address of a data selector.  Reload any segment
+; register holding the selector afterwards.
+;
+; Pass:		ax - selector
+;		cx:dx - new linear base address
+; Return:	carry set if it failed
+; Destroyed:	ax
+;
+
+global	SysGetSegmentBase:far
+;
+; Get the linear base address of a data selector.  For a selector from
+; SysMapPhysicalAddress this is where the DPMI host mapped the memory,
+; which can differ from the physical address.
+;
+; Pass:		ax - selector
+; Return:	cx:dx - linear base address
+;		carry set if it failed
+; Destroyed:	ax
+;
+
 global NoPMSupportError:far
 
 protoreset

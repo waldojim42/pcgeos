@@ -27,6 +27,10 @@ vesaMode	VESAMode			; vesa mode number
 modeInfo	VESAModeInfo <>			; mode specific info
 vesaBufSeg	word				; DOS block for the VESA BIOS
 vesaBufSel	word				;  calls (VidGetVesaBuffer)
+lfbSel		word				; selector of the linear frame
+lfbPhysLo	word				;  buffer, its physical address
+lfbPhysHi	word				;  (64K aligned); lfbSel = 0 if
+						;  the banked windows are used
 winASegCache	VesaSegCache <>			; selectors of the VESA
 winBSegCache	VesaSegCache <>			;  window segments
 

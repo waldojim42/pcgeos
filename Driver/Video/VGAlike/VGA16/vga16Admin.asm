@@ -860,6 +860,173 @@ done:
 		ret
 VidMapVesaWinSeg	endp
 
+if not NT_DRIVER
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		VidLfbSetPage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	The "window function" of the linear frame buffer mode: put
+		the 64K window at the given page of the frame buffer.
+
+		The drawing code was written for the VESA banked windows, and
+		calls the window function (far) with the VESA function 5
+		registers.  A real VESA window function cannot be called from
+		protected mode, and going through INT 10h for every bank switch
+		costs a trip to real mode (the reason drawing was slow).  Here
+		a bank switch only moves the base of the window selector.  The
+		selector value itself never changes, so the segment values the
+		drawing code keeps stay valid.
+
+CALLED BY:	SetVESAWin, SetVESAWinSrc, SetNextWin, SetPrevWin ...
+		(through VMI_winFunc)
+PASS:		bl	- window (we only have one, shared for read and write)
+		dx	- page, in 64K units
+		fs	- dgroup
+RETURN:		nothing
+DESTROYED:	nothing (segment registers are reloaded, so that the
+		ones that hold the window selector see the new base)
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+VidLfbSetPage	proc	far
+		uses	ax, cx, dx
+		.enter
+		push	ds, es, gs
+		mov	cx, fs:[lfbPhysHi]
+		add	cx, dx			; 64K steps: high word + page
+		mov	dx, fs:[lfbPhysLo]
+		mov	ax, fs:[lfbSel]
+		call	SysSetSegmentBase
+		pop	ds, es, gs		; reloading them refreshes the
+						;  cached descriptor
+		.leave
+		ret
+VidLfbSetPage	endp
+
+COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+		VidSetupLfb
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+SYNOPSIS:	If the card offers a linear frame buffer for the mode just
+		set, switch to it and make the drawing code use it.
+
+		The drawing code keeps working with a single 64K "window"
+		and pages, so the only changes are to the mode information it
+		reads: one read/write window, 64K granularity, the selector
+		of the frame buffer as its segment, and VidLfbSetPage as its
+		window function.
+
+		If anything fails, the banked windows already set up stay in
+		use.
+
+CALLED BY:	VidSetVESA
+PASS:		ss:[modeInfo] - mode information of the mode that is set
+		fs	- dgroup
+RETURN:		nothing
+DESTROYED:	nothing
+
+REVISION HISTORY:
+	Name	Date		Description
+	----	----		-----------
+	fork	12/23/26	Initial version
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
+VidSetupLfb	proc	near
+		uses	ax, bx, cx, dx, si, di, ds, es
+regs		local	PMRealModeRegister
+		.enter
+
+		test	{word} ss:[modeInfo].VMI_modeAttr, VESA_MODEATTR_LFB
+		jz	done
+		tst	ss:[modeInfo].VMI_physLo
+		jnz	done			; not 64K aligned?  don't trust it
+		mov	bx, ss:[modeInfo].VMI_physHi
+		tst	bx
+		jz	done
+
+		tst	fs:[lfbSel]
+		jnz	haveSel			; mapped by an earlier mode set
+
+	;
+	; The frame buffer: scan size * height, rounded up to 64K (the
+	; window at the last page is then still inside the mapping).
+	;
+		mov	ax, ss:[modeInfo].VMI_scanSize
+		mul	ss:[modeInfo].VMI_Yres	; dx:ax = bytes
+		add	ax, 0FFFFh
+		adc	dx, 0
+		mov	si, dx			; si:di = size, multiple of 64K
+		clr	di
+		clr	cx			; bx:cx = physical address
+		call	SysMapPhysicalAddress	; ax = selector
+		jc	done
+		mov	fs:[lfbSel], ax
+	;
+	; The DPMI host maps the memory where it likes: the window has to
+	; move from the linear address it chose, not the physical one.
+	;
+		call	SysGetSegmentBase	; cx:dx = linear base
+		jc	unmap
+		mov	fs:[lfbPhysHi], cx
+		mov	fs:[lfbPhysLo], dx
+
+haveSel:
+	;
+	; Set the mode again, now with the linear frame buffer flag.
+	;
+		xor	ebx, ebx
+		mov	bx, fs:[vesaMode]
+		or	bx, VESA_MODE_LFB
+		xor	eax, eax
+		mov	ax, VESA_SET_MODE or (VESA_BIOS_EXT shl 8)
+		mov	ss:[regs.PMRMR_edi], 0
+		mov	ss:[regs.PMRMR_ebx], ebx
+		mov	ss:[regs.PMRMR_eax], eax
+		mov	ss:[regs.PMRMR_flags], 0
+		mov	ax, fs:[vesaBufSeg]
+		mov	ss:[regs.PMRMR_es], ax
+		mov	ss:[regs.PMRMR_sp], VESA_BUF_SIZE
+		mov	ss:[regs.PMRMR_ss], ax
+		lea	di, ss:regs
+		mov	dx, ss
+		mov	es, dx
+		mov	cx, 0
+		mov	bh, 0
+		mov	bl, 10h			; VIDEO_BIOS
+		call	SysRealInterrupt
+		cmp	{word} ss:[regs.PMRMR_eax], VESA_BIOS_EXT
+		jne	done			; refused: keep the banked mode
+
+	;
+	; One window that is readable and writeable, 64K pages, our selector.
+	;
+		mov	{byte} ss:[modeInfo].VMI_winAAttr, 7	; supported, r, w
+		mov	{byte} ss:[modeInfo].VMI_winBAttr, 0
+		mov	ss:[modeInfo].VMI_winGran, 64
+		mov	ss:[modeInfo].VMI_winSize, 64
+		mov	ax, fs:[lfbSel]
+		mov	ss:[modeInfo].VMI_winASeg, ax
+		mov	ss:[modeInfo].VMI_winBSeg, 0
+		mov	ss:[modeInfo].VMI_winFunc.offset, offset VidLfbSetPage
+		mov	ss:[modeInfo].VMI_winFunc.segment, cs
+done:
+		.leave
+		ret
+
+unmap:
+		mov	ax, fs:[lfbSel]
+		clr	fs:[lfbSel]
+		call	SysUnmapRealSegment
+		jmp	done
+VidSetupLfb	endp
+
+endif ; not NT_DRIVER
+
 
 COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 		VidSetVESA
@@ -1216,6 +1383,10 @@ if NT_DRIVER
 		jz	notTV
 		mov	ss:[DriverTable].VDI_displayType, TV24_DISPLAY_TYPE
 notTV:
+endif
+
+if not NT_DRIVER
+		call	VidSetupLfb		; linear frame buffer if there is one
 endif
 
 		; initialize some things about the memory windows.

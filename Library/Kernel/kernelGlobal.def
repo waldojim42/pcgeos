@@ -313,6 +313,9 @@ EC <	global MemLockSkipObjCheck:far					>
 	global SafeNullSegmentRegs:near
 
 	global GPMIMapRealSegment:near
+	global SysMapPhysicalAddress:far
+	global SysSetSegmentBase:far
+	global SysGetSegmentBase:far
 
 	global GPMIAliasFar:far
 	global GPMIFreeAliasFar:far

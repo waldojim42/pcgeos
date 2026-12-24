@@ -296,3 +296,28 @@ Not usable yet for WebMagick, because:
 Also fixed on master: the shipped NET.INI used the renamed basebox absolute mouse (no pointer
 on real hardware/86Box); it now uses ps2.geo.  The garbled splash text is protected-mode only
 (the normal build draws "ENSEMBLE" correctly).
+
+## Protected mode drawing speed: linear frame buffer (2026-12-23)
+
+The PM build's VGA16 driver reached the desktop in about 150 s because every 64 KB bank switch
+was a real-mode INT 10h / VBE 4F05h call reflected by HDPMI16.  Now, when the card offers a
+linear frame buffer for the mode (mode attribute bit 7), VGA16:
+
+* maps the frame buffer once (`SysMapPhysicalAddress`, new kernel export; DPMI 0800h),
+* reads back the linear address the DPMI host chose (`SysGetSegmentBase`, new export; DPMI 0006h)
+  -- it is not the physical address,
+* re-sets the mode with bit 14 (linear frame buffer),
+* presents one 64 KB read/write "window" to the unchanged drawing code, whose window function is
+  `VidLfbSetPage`: a bank switch is one `SysSetSegmentBase` (DPMI 0007h) call that moves the base
+  of the window selector (the selector value never changes, so segment values cached by the drawing
+  code stay valid; the routine reloads es/ds/gs).
+
+Loader32 has two new GPMI vector table entries (`GPMI_CALL_SET_SEGMENT_BASE`,
+`GPMI_CALL_GET_SEGMENT_BASE`, appended after RESTART_LOADER).  The new exports are at the end of
+geos.gp (ProtectedModeVideo); the kernel wrappers are kept tiny because kcode in the EC kernel is
+within a few bytes of the 64 KB segment limit.
+
+Result in qemu on the DOS 4 disk copy: desktop within ~6 s of starting LOADER instead of ~150 s.
+Not measured: real hardware, 86Box.  If the card has no LFB, or the mode set fails, the old
+banked path is used unchanged.  The real fix for 60 fps is a flat 32-bit selector and 32-bit
+addressing in the drawing code (no windows); that is for the SVGA drivers.
