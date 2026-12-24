@@ -1,0 +1,65 @@
+	; this must be first
+	; since we're going to have our own stack, we need some 
+	; ThreadPrivateData area to be well behaved.
+udata	segment	
+		byte	LOCAL_STACK_SIZE dup (?)
+endLocalStack	label	byte
+udata	ends
+
+idata		segment
+	packetTypeIP	word	PACKET_TYPE_IP
+	packetTypeARP	word	PACKET_TYPE_ARP
+idata		ends
+
+udata		segment
+	pktIpHandle	word
+	pktArpHandle	word
+
+	;
+	; Ethernet address of this machine.
+	;
+	localEtherAddr	NodeAddr
+
+	;
+	; ECB and data buffers for incoming ethernet packets.
+	;
+	recvBufFreeList	nptr
+	recvBuffers	ReceiveBuffer	NUM_RECV_BUFFERS dup (<>)
+
+	;
+	; ARP table.
+	;
+	arpTable	optr.ChunkArrayHeader
+
+	; For switching to local stack
+	saveSS		word
+	saveSP		word
+
+	; For sending receive message from a different thread 
+	currentRecvBuf	nptr
+
+udata		ends
+
+;
+; The Realtek 8139: where it is, and where its buffers are.
+;
+udata		segment
+	rtlIo		word			; I/O port base
+	rtlIrq		word			; interrupt level
+	rtlDmaSel	word			; segment/selector of the DMA block
+	rtlDmaHandle	word			; block handle (real mode only)
+	rtlDmaPhysLo	word			; physical address of that block
+	rtlDmaPhysHi	word
+	rtlRxOff	word			; where we are in the receive ring
+	rtlTxSlot	word			; next transmit slot: 0, 4, 8 or 12
+	rtlOldVec	fptr			; previous interrupt vector
+	rtlHooked	byte			; interrupt vector is ours
+udata		ends
+
+ifdef	LOG
+idata		segment
+	logBuf		DebugLogFuncs	2048	dup	(0)
+	currentIndex	nptr.DebugLogFuncs	0
+idata		ends
+endif
+

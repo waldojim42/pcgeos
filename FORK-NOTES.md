@@ -321,3 +321,33 @@ Result in qemu on the DOS 4 disk copy: desktop within ~6 s of starting LOADER in
 Not measured: real hardware, 86Box.  If the card has no LFB, or the mode set fails, the old
 banked path is used unchanged.  The real fix for 60 fps is a flat 32-bit selector and 32-bit
 addressing in the drawing code (no windows); that is for the SVGA drivers.
+
+## Native RTL8139 link driver (EtherRTL) - EXPERIMENTAL, 2026-12-24
+
+`Driver/Socket/EtherRTL` is a GEOS Ethernet link driver that talks to a
+Realtek RTL8139 directly (PCI scan, bus-master DMA from a DOS block, IRQ via
+SysCatchDeviceInterrupt), so it needs no packet driver and no real-mode
+bridge. It shares the EtherCom/EtherPKT code for ARP, IP and the socket
+glue. It is NOT in the product file list and not the default link driver.
+
+State: loads, finds the card (qemu rtl8139, I/O C000 IRQ 11), resets it,
+reads the MAC, hooks the IRQ and starts the receiver. TCPIP then unloads the
+driver again (DR_EXIT) and the protected-mode kernel takes a protection fault
+in FreeGeodeLow's PopAll (pop ds of selector 0x29cc, an invalid one) right
+after the DR_EXIT call returns.
+
+What was ruled out (each tried alone):
+ - the hardware path: it still faults with DR_INIT returning at once without
+   touching the card, and with DR_EXIT returning at once
+ - SysFreeDOSBlock of the DMA block, and SysResetDeviceInterrupt
+ - EtherExit living in the movable InitCode resource
+ - the stack: it is balanced in EtherStrategy (same SP on entry and exit)
+It does NOT fault when DR_INIT fails (then DR_EXIT is never called), so the
+suspect is the kernel's driver-exit path in the protected-mode branch, not
+this driver. Frame: stack base 0x4d6000, SS=25bf, kernel code base 0x13b000.
+Next idea: breadcrumbs inside FreeGeodeLow (geodesUtils.asm, around
+CallDExit) to see whether the saved DS changes or the selector is freed.
+
+Esp gotchas found while writing it: no movzx; `out dx,eax`/`in eax,dx` are
+mis-encoded (use a 66h prefix + the 16-bit form); `mov eax, ds:[var]` emits a
+32-bit address; a comment block ends at the first '@'.
