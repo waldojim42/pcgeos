@@ -351,3 +351,34 @@ CallDExit) to see whether the saved DS changes or the selector is freed.
 Esp gotchas found while writing it: no movzx; `out dx,eax`/`in eax,dx` are
 mis-encoded (use a 66h prefix + the 16-bit form); `mov eax, ds:[var]` emits a
 32-bit address; a comment block ends at the first '@'.
+
+## Packaging the protected-mode build (2026-12-24)
+
+Disc: `pcgeos-ensemble-pm-v1.iso`. Same layout and command as the GFS disc:
+`D:\ENSEMBLE\FREEGEOS\600BETA\GSETUP [target] [/Y] [/U] [/R]`.
+
+How it is built (on the build container, after a full `pmake` of Installed):
+  1. `buildbbx.pl`, platform `nt`, no EC, no DBCS  -> a plain tree of files
+     (`$LOCAL_ROOT/gbuild-nt/localpc/ENSEMBLE`, 699 files, 42 MB)
+  2. `wcl -bt=dos -ms Tools/gsetup/gsetup.c`        -> gsetup.exe
+  3. `Scripts/buildplainiso.pl TREE STAGE gsetup.exe OUT.ISO 600BETA
+        Installed/Loader32/Text/loader.exe`         -> GSETUP.LST + ISO
+
+Why not the `fg` platform: it puts nearly everything into a GFS image, and the
+protected-mode kernel hangs on the splash screen when it runs from one (also
+on stock MS-DOS 6.22, so it is not the DOS 4 build). Plain files work.
+
+Why the loader is passed in: the `nt` file list copies Loader32's loader and
+then overwrites it with the real-mode `Loader/Text/loader.exe` (8,560 bytes)
+from the "classic root boot files" block. That loader cannot start the 32-bit
+kernel and gives a blank screen and no error. buildplainiso.pl substitutes
+the right one. (Fixing the file list properly is still to do.)
+
+GSETUP changes: no boot set means no GFS.INI. User set (I): GEOS.INI,
+DESKTOP, DOCUMENT, DOSROOM, USERDATA, PRIVDATA, @DIRNAME.000. System set (A):
+the rest, copied again by /U. S.BAT, SS.BAT and SWAT.EXE are left out.
+ENSEMBLE.BAT and GO.BAT start HDPMI16 before the loader.
+
+Needs in CONFIG.SYS: HIMEM (or another XMS driver), FILES=100, and no EMM386
+or EMS386. Not in this build: VGA/SVGA/EGA/CGA video drivers, mslf.geo,
+tif.geo (the branch does not build them), networking in protected mode.

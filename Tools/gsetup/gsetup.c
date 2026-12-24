@@ -28,6 +28,8 @@
  *                 loader, ENSEMBLE.BAT, splash screen and so on.
  *              B: BOOT\<name> -> <target>\FREEGEOS\<version>\BOOT\<name>
  *                 kernel, file system drivers, NET.INI and the GFS image.
+ *                 A distribution of plain files (no GFS image) has no B set;
+ *                 everything is then in I and A and GFS.INI is not written.
  *
  *              Design notes, learned the hard way:
  *              - Every file is opened by its full name. COPY, XCOPY and
@@ -259,7 +261,11 @@ int main(int argc, char *argv[])
     readList(1);
     clearProgress();
 
-    writeGfsIni();
+    /* A plain tree (the protected-mode build) has no boot set and no GFS
+       image; there is nothing to point GFS.INI at. */
+    if (setFiles[2] > 0) {
+        writeGfsIni();
+    }
 
     printf("\nSetup is complete.\n\n"
            "To start Ensemble:\n"
