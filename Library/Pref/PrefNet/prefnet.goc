@@ -30,6 +30,16 @@
 
 #define PREF_NET_BUFFER_SIZE    48
 
+/*
+ * In the protected-mode build GEOS drives the network card itself (the
+ * Realtek 8139 driver); a DOS packet driver is not used. Say so.
+ */
+#ifdef PROTECTED_MODE
+#define PREF_NET_NAME_PKT   "Ethernet (Realtek 8139)"
+#else
+#define PREF_NET_NAME_PKT   "Packet Ethernet"
+#endif
+
 @class PrefNetDialogClass, PrefDialogClass;
     @message (GEN_TRIGGER_ACTION) MSG_PREF_NET_APPLY;
     @message (GEN_TRIGGER_ACTION) MSG_PREF_NET_OPEN_DIALUP;
@@ -47,7 +57,7 @@ static const char prefNetKeyLink[]      = "link";
 static const char prefNetKeyDomain[]    = "linkDomain";
 static const char prefNetKeyPermName[]  = "linkPermName";
 
-static const char prefNetTextPacket[]   = "Packet Ethernet";
+static const char prefNetTextPacket[]   = PREF_NET_NAME_PKT;
 static const char prefNetTextDialup[]   = "Dial-up (PPP)";
 static const char prefNetTextOther[]    = "Another type, set in Dial-up & Configure";
 
@@ -93,7 +103,7 @@ static GeodeToken prefNetDialupToken = { { 'I', 'D', 'I', 'A' }, 0 };
 }
 
 @object GenTextClass IntroText = {
-    GTXI_text = "Choose how this computer connects to the network. Packet Ethernet needs a DOS packet driver that is loaded before GEOS starts.";
+    GTXI_text = "Choose how this computer connects to the network. Ethernet uses the network card; where a DOS packet driver is needed, it has to be loaded before GEOS starts.";
     GI_attrs = @default | GA_READ_ONLY;
     HINT_FIXED_SIZE = {
         SST_AVG_CHAR_WIDTHS | 45,
@@ -114,7 +124,7 @@ static GeodeToken prefNetDialupToken = { { 'I', 'D', 'I', 'A' }, 0 };
 }
 
 @object GenItemClass TypePacketItem = {
-    GI_visMoniker = "Packet Ethernet";
+    GI_visMoniker = "Ethernet";
     GII_identifier = PREF_NET_TYPE_PKT;
 }
 
@@ -202,8 +212,14 @@ PrefNetWriteType(word type)
     InitFileWriteString(prefNetCategory, prefNetKeyDriver, driver);
 
     if (type == PREF_NET_TYPE_PKT) {
+#ifdef PROTECTED_MODE
+        /* a DOS packet driver cannot be called from here: GEOS drives the card */
+        NEC(link = "Realtek 8139 Ethernet Driver";)
+        EC(link = "EC Realtek 8139 Ethernet Driver";)
+#else
         NEC(link = "Packet Ethernet Driver";)
         EC(link = "EC Packet Ethernet Driver";)
+#endif
         InitFileWriteString(prefNetCategory, prefNetKeyLink, link);
         InitFileWriteString(prefNetCategory, prefNetKeyDomain, "EtherPKT");
         InitFileDeleteEntry(prefNetCategory, prefNetKeyPermName);

@@ -1954,8 +1954,13 @@ void IDialupMakeCurrentAccpntActiveAndDefault()
             }
             else if (netType == NET_TYPE_PKT)
             {
+#ifdef PROTECTED_MODE
+                NEC(char *link = "Realtek 8139 Ethernet Driver" ; )
+                EC(char *link = "EC Realtek 8139 Ethernet Driver" ; )
+#else
                 NEC(char *link = "Packet Ethernet Driver" ; )
                 EC(char *link = "EC Packet Ethernet Driver" ; )
+#endif
                 InitFileWriteString("tcpip", "link", link) ;
                 InitFileWriteString("tcpip", "linkDomain", "EtherPKT") ;
                 InitFileDeleteEntry("tcpip", "linkPermname") ;

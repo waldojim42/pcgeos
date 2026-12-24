@@ -490,6 +490,7 @@ DIR (ENVAR(layoutCoreRoot)) {
 			Library/Pref/Prefts/prefts{ec}.geo GFS LOCALPC
 			} ELSE {
 			# Library/Pref/PrefAppl/prefappl{ec}.geo GFS LOCALPC
+			Library/Pref/PrefNet/prefnet{ec}.geo GFS LOCALPC
 			Library/Pref/Prefbg/prefbg{ec}.geo GFS LOCALPC
 			Library/Pref/Prefintl/prefintl{ec}.geo GFS LOCALPC
 			Library/Pref/Prefkbd/prefkbd{ec}.geo GFS LOCALPC
@@ -700,6 +701,7 @@ DIR (ENVAR(layoutCoreRoot)) {
 			Driver/Socket/PPP/{dbcs}/ppp{ec}.geo GFS LOCALPC
 			Driver/Socket/EtherODI/etherodi{ec}.geo GFS LOCALPC
 			Driver/Socket/EtherPKT/etherpkt{ec}.geo GFS LOCALPC
+			Driver/Socket/EtherRTL/etherrtl{ec}.geo GFS LOCALPC
 			Library/DHCP/dhcp{ec}.geo GFS LOCALPC
 		}
 

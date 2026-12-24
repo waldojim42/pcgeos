@@ -202,7 +202,7 @@ minimalDriver	: nimbus ms4 ntfat os2 cdrom megafile stream dri gdi keyboard mode
 		  ps2 msys msser msbus kbmouse absgen genmouse emm extmem \
 		  xms filestr nonts taskmax bnf sblaster comm spooltd \
 		  vmtree filedd logibus logiser dma mslf kbd_drivers \
-		  etherodi etherpkt msnet cdados truetype \
+		  etherodi etherpkt etherrtl msnet cdados truetype \
 		  hltpwr
 
 printerDriver	: deskjet dj500c lbp mercury pcl4 quietjet canon48 \
@@ -725,6 +725,9 @@ Installed/Driver/Socket/EtherODI:	kernel socket accpnt MAKEDRV
 
 etherpkt	: Installed/Driver/Socket/EtherPKT
 Installed/Driver/Socket/EtherPKT:	kernel socket accpnt MAKEDRV
+
+etherrtl	: Installed/Driver/Socket/EtherRTL
+Installed/Driver/Socket/EtherRTL:	kernel socket accpnt MAKEDRV
 
 # International Keyboard Drivers
 kbd_drivers : kbdb_cf kbde_cf kbd_csa kbde_df kbdn_df kbde_be kbd_dvrk  \

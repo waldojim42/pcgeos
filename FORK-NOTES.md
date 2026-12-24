@@ -423,3 +423,25 @@ there later.
 Still open for the network: the driver is not in the product filetree or net.ini yet; no multi-card
 support; no hot-plug; EtherPKT (packet-driver clients) still needs real-mode callbacks in protected mode.
 
+## Realtek driver is now the default network driver in the protected-mode build (2026-12-24)
+
+Disc: `pcgeos-ensemble-pm-v3.iso`. What changed from v1:
+- `bbxensem.filetree`: ships `Driver/Socket/EtherRTL/etherrtl{ec}.geo`; `Installed/Makefile` has the `etherrtl` target.
+- `Template/net.ini`: `link = Realtek 8139 Ethernet Driver` (the domain label stays `EtherPKT` so Preferences and
+  Dial-up & Configure still treat it as Ethernet).
+- Preferences > Network and Dial-up & Configure write the Realtek driver name when `PROTECTED_MODE` is defined.
+- The `nt` platform list (used for this disc) did not include PrefNet; it does now. PrefAppl is still left out.
+- goc does not expand `#define`d strings inside `@object` blocks, only in plain C code.
+
+Tested in qemu (rtl8139 NIC, user networking) on a copy of the DOS 4 disk, installing from the disc with GSETUP
+and running with HDPMI16: boot to desktop in under 40 s, WebMagick home page over HTTP, https://example.com/
+(TLS 1.3, certificate chain checked, padlock shown), Preferences > Network shows Ethernet as the current type.
+Not tested: real hardware, 86Box, exit to DOS, switching to PPP, a card other than the emulated RTL8139.
+
+Seen once and not reproduced: opening Preferences crashed GEOS to DOS with a ring-0 exception 0D inside HDPMI16
+(client CS:EIP 005B:029E). It happened on the second install, after several earlier runs on the same disk; the
+same steps on a fresh reinstall opened Preferences fine. The cause is unknown.
+
+qemu mouse notes for later test scripts: the first `mouse_move` after the pointer reaches a screen corner is lost,
+and `mouse_move` with a zero delta is unreliable. A click followed by Enter opens an icon.
+
