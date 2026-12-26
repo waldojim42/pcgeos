@@ -475,6 +475,19 @@ ReportLoaderLocation	endp
 ;common variables:
 
 loaderDSSelector	word	0
+
+; registers at the time of a protection fault (see GPF_Fault)
+gpfAX	word	0
+gpfBX	word	0
+gpfCX	word	0
+gpfDX	word	0
+gpfSI	word	0
+gpfDI	word	0
+gpfBP	word	0
+gpfDS	word	0
+gpfES	word	0
+gpfFS	word	0
+gpfGS	word	0
 loaderSSSelector	word	0	; our stack selector and entry SP,
 loaderInitialSP		word	0	;  used by LoaderRestartSystem
 loaderRestartSnapshot	word	0	; selector of the pristine copy of our
@@ -689,6 +702,24 @@ done:
 TextToNumber    endp
 
 GPF_Fault	proc far
+	; remember the registers as they were at the fault, for GPFDiag
+	push	ds
+	mov	ds, cs:[loaderDSSelector]
+	mov	ds:[gpfAX], ax
+	mov	ds:[gpfBX], bx
+	mov	ds:[gpfCX], cx
+	mov	ds:[gpfDX], dx
+	mov	ds:[gpfSI], si
+	mov	ds:[gpfDI], di
+	mov	ds:[gpfBP], bp
+	mov	ds:[gpfES], es
+	mov	ds:[gpfFS], fs
+	mov	ds:[gpfGS], gs
+	pop	ax
+	mov	ds:[gpfDS], ax
+	mov	ax, ds:[gpfAX]
+	mov	ds, ds:[gpfDS]
+
 	push	eax		; sp+4
 	push	bx		; sp+6
 	push	cx		; sp+8
@@ -703,12 +734,14 @@ GPF_Fault	proc far
 	mov	eax, ss:[bp+20]
 	mov	bx, ss:[bp+26]	; sp on DPMI call stack
 	mov	cx, ss:[bp+28]	; ss on DPMI call stack
+	mov	dx, ss:[bp+18]	; exception error code (must be read before the switch)
 	mov	sp, bx
 	mov	ss, cx
 
 	; Use on this other stack
 	push	eax
 	on_stack retf
+	call	GPFDiag		; say where it happened: eax = cs:ip, dx = error code
 	mov	ax, LS_GENERAL_PROTECTION_ERROR
 	call	LoaderError
 
@@ -724,6 +757,192 @@ GPF_Fault	proc far
 	on_stack retf
 	iret
 GPF_Fault	endp
+
+COMMENT @----------------------------------------------------------------------
+
+FUNCTION:	GPFDiag
+
+DESCRIPTION:	Print where a protection fault happened, so a user who sees
+		"GPMI-02" can tell us which instruction it was. Output goes
+		through DOS, so it needs nothing else of the kernel.
+
+PASS:		eax	= faulting cs:ip (ip in the low word)
+		dx	= exception error code
+		ds, es, fs, gs as they were at the fault
+		ss:sp	= the faulting program's stack
+
+RETURN:		nothing; destroys ax, bx, cx, dx, si, bp, ds, es
+
+----------------------------------------------------------------------------@
+GPFDiag	proc	near
+	push	gs
+	push	fs
+	push	es
+	push	ds
+	push	dx
+	push	eax
+	mov	bp, sp
+	mov	ds, cs:[loaderDSSelector]
+
+	mov	dx, offset gpfDiagLead
+	call	GPFDiagStr
+	mov	ax, ss:[bp+2]
+	call	GPFDiagHex
+	mov	dl, 3Ah			; ':'
+	call	GPFDiagChar
+	mov	ax, ss:[bp]
+	call	GPFDiagHex
+
+	mov	dx, offset gpfDiagErr
+	call	GPFDiagStr
+	mov	ax, ss:[bp+4]
+	call	GPFDiagHex
+
+	mov	dx, offset gpfDiagDS
+	call	GPFDiagStr
+	mov	ax, ss:[bp+6]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagES
+	call	GPFDiagStr
+	mov	ax, ss:[bp+8]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagFS
+	call	GPFDiagStr
+	mov	ax, ss:[bp+10]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagGS
+	call	GPFDiagStr
+	mov	ax, ss:[bp+12]
+	call	GPFDiagHex
+
+	mov	dx, offset gpfDiagAX
+	call	GPFDiagStr
+	mov	ax, ds:[gpfAX]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagBX
+	call	GPFDiagStr
+	mov	ax, ds:[gpfBX]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagCX
+	call	GPFDiagStr
+	mov	ax, ds:[gpfCX]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagDX
+	call	GPFDiagStr
+	mov	ax, ds:[gpfDX]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagSI
+	call	GPFDiagStr
+	mov	ax, ds:[gpfSI]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagDI
+	call	GPFDiagStr
+	mov	ax, ds:[gpfDI]
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagBP
+	call	GPFDiagStr
+	mov	ax, ds:[gpfBP]
+	call	GPFDiagHex
+
+	; the limit of the segment in ES (0 if it is not a valid selector)
+	mov	dx, offset gpfDiagLim
+	call	GPFDiagStr
+	mov	bx, ds:[gpfES]
+	clr	ax
+	byte	0Fh, 03h, 0C3h		; lsl ax, bx
+	call	GPFDiagHex
+
+	; access rights of ES and DS (the high byte is the access byte)
+	mov	dx, offset gpfDiagESAR
+	call	GPFDiagStr
+	mov	bx, ds:[gpfES]
+	clr	ax
+	byte	0Fh, 02h, 0C3h		; lar ax, bx
+	call	GPFDiagHex
+	mov	dx, offset gpfDiagDSAR
+	call	GPFDiagStr
+	mov	bx, ds:[gpfDS]
+	clr	ax
+	byte	0Fh, 02h, 0C3h		; lar ax, bx
+	call	GPFDiagHex
+
+	; the top of the faulting program's stack: who called it
+	mov	dx, offset gpfDiagStack
+	call	GPFDiagStr
+	mov	si, bp
+	add	si, 18			; skip what we pushed and the fault address
+	mov	cx, 8
+stackLoop:
+	mov	ax, ss:[si]
+	call	GPFDiagHex
+	mov	dl, 20h
+	call	GPFDiagChar
+	add	si, 2
+	loop	stackLoop
+
+	; the instruction bytes, if the code selector can be read
+	mov	dx, offset gpfDiagCode
+	call	GPFDiagStr
+	mov	ax, ss:[bp+2]
+	byte	0Fh, 00h, 0E0h		; verr ax
+	jnz	noBytes
+	mov	es, ax
+	mov	si, ss:[bp]
+	mov	cx, 8
+byteLoop:
+	mov	al, es:[si]
+	call	GPFDiagHexByte
+	inc	si
+	loop	byteLoop
+noBytes:
+	mov	dx, offset crlfString
+	call	GPFDiagStr
+	add	sp, 14			; throw away what we pushed
+	ret
+GPFDiag	endp
+
+GPFDiagStr	proc	near		; ds:dx = '$' terminated string
+	mov	ah, MSDOS_DISPLAY_STRING
+	int	21h
+	ret
+GPFDiagStr	endp
+
+GPFDiagChar	proc	near		; dl = character
+	mov	ah, 2
+	int	21h
+	ret
+GPFDiagChar	endp
+
+GPFDiagHex	proc	near		; ax = value, printed as 4 hex digits
+	push	ax
+	mov	al, ah
+	call	GPFDiagHexByte
+	pop	ax
+	call	GPFDiagHexByte
+	ret
+GPFDiagHex	endp
+
+GPFDiagHexByte	proc	near		; al = value, printed as 2 hex digits
+	push	ax
+	shr	al, 4
+	call	GPFDiagNibble
+	pop	ax
+	and	al, 0Fh
+	call	GPFDiagNibble
+	ret
+GPFDiagHexByte	endp
+
+GPFDiagNibble	proc	near		; al = 0..15
+	add	al, 30h
+	cmp	al, 3Ah
+	jb	gotDigit
+	add	al, 7			; 'A'..'F'
+gotDigit:
+	mov	dl, al
+	mov	ah, 2
+	int	21h
+	ret
+GPFDiagNibble	endp
 
 
 COMMENT @%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

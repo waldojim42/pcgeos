@@ -445,3 +445,52 @@ same steps on a fresh reinstall opened Preferences fine. The cause is unknown.
 qemu mouse notes for later test scripts: the first `mouse_move` after the pointer reaches a screen corner is lost,
 and `mouse_move` with a zero delta is unreliable. A click followed by Enter opens an icon.
 
+## STATUS: protected-mode build is UNFINISHED (parked 2026-12-25)
+
+Work on the protected-mode (`pm-trial`) build is paused. It is not ready to use and nothing from it is on the fork's
+`master`. Summary of where it stands:
+
+Works (qemu only, on a copy of the DOS 4 disk, 1 GB RAM, Pentium II, emulated RTL8139):
+- GSETUP installs the `pcgeos-ensemble-pm-v3.iso` disc; HDPMI16 + the 32-bit loader boot to the desktop in under 40 s.
+- Linear-framebuffer VGA16 (desktop in seconds), PS/2 mouse through a DPMI real-mode callback.
+- Native Realtek 8139 driver as the default network driver; DHCP, DNS, HTTP and HTTPS (TLS 1.3) pages load in WebMagick.
+- Preferences > Network module is present in this disc.
+
+Does NOT work: **the same disc fails on the user's 86Box machine** (Pentium II Deschutes, ms6199va board, S3 Trio64,
+RTL8139C+, 1 GB RAM, DOS 4 with HIMEM + DSKCACHE + CDFS) with
+`System Error: protection fault in the loader or kernel (GPMI-02)`, with the DOS current directory at `SYSTEM\FS`.
+Not caused by memory size (qemu with 1 GB works). Not yet tried: 86Box with the dynamic recompiler off, real hardware.
+
+What the loader's new fault report (`GPFDiag` in `Loader32/main.asm`, texts in `strings.asm`) showed on 86Box:
+
+    CPU fault at 00F7:07DE err=0000 ds=00CF es=0427 fs=0000 gs=0000
+    ax=0002 bx=0002 cx=1C80 dx=0020 si=F1CE di=0457 bp=1C80 es.limit=155F
+    code = 26 89 37 1F CB 3B F5 75
+
+- The bytes are `mov es:[bx], si ; pop ds ; retf`, found in `geos.geo` (the non-EC kernel, file offset 0x3cc0). That is
+  `storeSI` in `DoRelocation` (`Library/Kernel/Geodes/geodesResource.asm`), the code that fixes up addresses in a freshly
+  loaded geode resource.
+- `bx` (2) is inside `es.limit` (0x155F), so it is not a limit violation. Error code 0 on an in-limit write means the
+  segment in ES is not writable (or similar). The block is 0x1560 bytes, being relocated at its first entry, pointing at
+  handle 0x1CE0 (si = F1CE).
+- Not yet known: which geode was loading, the access rights of ES (the newest loader prints `es.ar`/`ds.ar` and the top
+  of the faulting stack, but it was never run on 86Box), and why qemu does not fault on the same files.
+- Ideas, unverified: ES is a code or read-only selector where the kernel expects a writable alias (an ordering problem
+  between making a resource executable and relocating it); a timing race with a thread or interrupt that changes
+  descriptors; a recompiler quirk in 86Box with descriptors changed while loaded; or an FS-driver init that fails on
+  86Box and unloads in protected mode (the same class as the GeodeFreeDriver stale-selector bug fixed for TCPIP).
+
+Next steps if this is picked up again:
+1. Run the newest loader (`pm/loader_diag3.exe`, built from the uncommitted-then-committed `Loader32` sources) on 86Box and
+   read `es.ar`, `ds.ar` and the stack words; the stack gives the caller of `DoRelocation`.
+2. Run the same disk on 86Box with `cpu_use_dynarec = 0`. If the fault disappears it is a recompiler or timing issue.
+3. Identify the geode by block size 0x1560 (resource tables of the files in `SYSTEM\FS` and `SYSTEM`).
+
+Other open items for this build: the v3 ISO was not delivered to the DOS 4 FTP server (it was not answering); exit-to-DOS,
+PPP and a second HTTPS site were not tested; EtherPKT does not work in protected mode; the old VGA/EGA/CGA/SuperVGA
+drivers, mslf and tif are missing from the disc; the splash-screen text is garbled; a Preferences crash (ring 0 exception
+0D in HDPMI16) was seen once and not reproduced.
+
+Test rig notes: the test disk is `pcgeos-work/pm/dos4pm2.raw` (installed tree `C:\PMV2`), the disc is
+`pcgeos-out/pcgeos-ensemble-pm-v3.iso`; qemu scripts are `pcgeos-work/pm/rig.py`.
+
