@@ -597,6 +597,9 @@ kcode	ends
 ;------------------------------------------------------------------------------
 ifdef PROTECTED_MODE
 IRQCode	segment resource
+ifdef PROTECTED_MODE
+	global	ThreadTE_SINGLE_STEPDefault:far	; see threadException.asm
+endif
 	global SysContextSwitchReflector:far
 IRQCode	ends
 endif
@@ -619,6 +622,9 @@ EC <	global sysECLevel:ErrorCheckingFlags				>
 	global biosStack:sptr
 	global disableAPOCount:word
 	global contextSwitching:byte
+ifdef PROTECTED_MODE
+	global preemptPending:byte
+endif
 ifdef PROTECTED_MODE
 	global hdpmiIntSel:word
 endif
@@ -855,7 +861,9 @@ kcode	segment
 	global	ThreadTE_OVERFLOWDefault:far
 	global	ThreadTE_BOUNDDefault:far
 	global	ThreadTE_FPU_EXCEPTIONDefault:far
+ifndef PROTECTED_MODE
 	global	ThreadTE_SINGLE_STEPDefault:far
+endif
 	global	ThreadTE_BREAKPOINTDefault:far
 EC <	global CheckThreadSI:near>
 EC <	global CheckThreadDI:near>

@@ -455,7 +455,12 @@ closeSocket:
 		mov	bx, sock
 		call	SocketClose
 
-	; Clear stored thread handle
+	; Clear stored thread handle. Reload ES first: on the success path it
+	; still holds one of the DHCP buffers freed above, and on the early
+	; error path (jc closeSocket) it was never set. Writing through it
+	; corrupted freed heap memory in real mode and faults in protected mode.
+		mov	bx, handle dgroup
+		call	MemDerefES
 		clr	es:[dhcpThread]
 
 socketError:

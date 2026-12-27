@@ -295,7 +295,48 @@ TEHandler	DIVIDE_BY_ZERO
 TEHandler	OVERFLOW
 TEHandler	BOUND
 
+ifdef PROTECTED_MODE
+if	not SINGLE_STEP_PROFILING
+;
+; In protected mode the kernel requests preemptive context switches by
+; setting the trap flag in the interrupted context (SysExitInterrupt,
+; SysHDPMISetTrap); the DPMI debug exception goes to
+; SysContextSwitchReflector. If that trap fires somewhere the reflector does
+; not see it (e.g. after the flags were carried into a real-mode reflection),
+; it arrives here as a plain int 1. That is not an error: clear the trap
+; flag and leave the switch to the next safe point (SysPreemptIfPending),
+; the same fallback SysExitInterrupt uses. It used to be fatal (KR-05).
+;
+ThreadSINGLE_STEPHandler	proc	far
+	        call    ThreadJumpToExceptionHandler
+	        .unreached
+	        word    TEH_divideByZero + TE_SINGLE_STEP
+ThreadSINGLE_STEPHandler	endp
+
+kcode	ends		; kcode is at its 64K limit
+IRQCode	segment	resource
+ThreadTE_SINGLE_STEPDefault	proc	far
+		on_stack	iret
+		push	bp
+		mov	bp, sp
+		andnf	{word}ss:[bp+6], not mask CPU_TRAP	; flags of the iret frame
+		pop	bp
+		push	ds, ax
+		LoadVarSeg	ds, ax
+		tst	ds:[contextSwitching]
+		jz	ssDone
+		dec	ds:[contextSwitching]
+		mov	ds:[preemptPending], TRUE
+ssDone:
+		pop	ds, ax
+		iret
+ThreadTE_SINGLE_STEPDefault	endp
+IRQCode	ends
+kcode	segment
+endif
+else
 NOSSP <TEHandler	SINGLE_STEP					>
+endif
 TEHandler	BREAKPOINT
 
 TEDefault	TE_FPU_EXCEPTION	; handled by NMIFrontEnd...

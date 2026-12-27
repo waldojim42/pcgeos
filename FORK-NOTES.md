@@ -528,3 +528,23 @@ Not checked yet on 86Box: networking/WebMagick, Preferences, mouse use, exit
 to DOS. Upstream's Template/net.ini ships screenBlankerTimeout = 1 (the
 "bouncing logo" after a minute).
 
+Later the same day, on 86Box with WebMagick started by execOnStartup:
+
+4. TCPIP `TcpipDoDhcp` cleared `dhcpThread` through ES, which by then held a
+   DHCP buffer it had just freed (or was never set, on the early error path).
+   Real mode: a write into freed heap memory. PM: a fault. ES is reloaded
+   from dgroup first now.
+5. KR-05 (single-step trap) while WebMagick looked up the host. The PM kernel
+   asks for preemptive context switches by setting the trap flag in the
+   interrupted context (upstream's SysExitInterrupt / SysHDPMISetTrap hack);
+   when that trap reaches the plain int 1 vector instead of
+   SysContextSwitchReflector it was fatal. The PM single-step default handler
+   now clears TF and leaves the switch pending (SysPreemptIfPending). It lives
+   in IRQCode because kcode is at its 64K limit.
+
+After these, on 86Box: DHCP, DNS and the HTTP fetch of www.bluewaysw.de work
+over the native RTL8139 driver (86Box's RTL8139C+). WebMagick then faults
+while formatting the page (BBXBROW: dereferences a pointer a message call
+returned, bx=8080, without checking it). Not fixed; WebMagick is due for a
+rewrite anyway.
+
