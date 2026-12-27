@@ -3174,13 +3174,20 @@ EC <	call	CheckClass						>
 	; assume that ds:[0] is a handle and see if its data address
 	; matches ds.
 
-	mov	si,ds:[LMBH_handle]
+	; A null DS cannot be fixed up, and it must not be read through:
+	; in protected mode that is a protection fault (real mode only read
+	; the interrupt table). So test it before looking at ds:[0].
+
 	mov	ax,ds
+	tst	ax
+	jz	haveHandleGuess
+	mov	si,ds:[LMBH_handle]
+haveHandleGuess:
 	LoadVarSeg	ds
 	tst	ax
 	jnz	notNull
-	cmp ax, 1
-	jnz pushSegment
+	cmp	ax, 1				;null DS: clear ZF so reloadDS
+	jnz	pushSegment			;treats it as a segment (always jumps)
 
 notNull:
 	test	si,15				;if any of the low 4 bits

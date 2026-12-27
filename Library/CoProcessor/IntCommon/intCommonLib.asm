@@ -48,27 +48,30 @@ REVISION HISTORY:
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%@
 
-NDP_STATUS	dw	-1
-
+;
+; The FPU status and control words go into a stack local. They used to be
+; written into a variable in this code segment, which faults in the
+; protected-mode build on a real CPU (execute/read code selector).
+;
 public Intel80X87LibraryEntry
 
 Intel80X87LibraryEntry	proc	far
-	uses	ds
+ndpStatus	local	word
 	.enter
+	mov	ss:[ndpStatus], -1
 	fninit
-	segmov	ds, cs
-	fnstsw	{word}ds:[NDP_STATUS]
+	fnstsw	ss:[ndpStatus]
 
 	; if we can't write the status word, no processor
-	tst	{byte}ds:[NDP_STATUS]
+	tst	{byte}ss:[ndpStatus]
 	jnz	noCoproc		
 	
 	; next, we check to see if a valid control word can be written
 	; if not, no CoProcessor is present. Don't use WAIT forms!!!
 
-	fnstcw	{word}ds:[NDP_STATUS]
-	and	{word}ds:[NDP_STATUS], 103fh
-	cmp	{word}ds:[NDP_STATUS], 3fh	; correct value
+	fnstcw	ss:[ndpStatus]
+	and	ss:[ndpStatus], 103fh
+	cmp	ss:[ndpStatus], 3fh	; correct value
 	jne	noCoproc
 	clc
 done:

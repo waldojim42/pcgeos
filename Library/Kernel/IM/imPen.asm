@@ -822,6 +822,20 @@ endif
 	clr	si
 	shr	cx, 1			;CX is *never* odd
 	rep	movsw			;Copy data over
+ifdef PROTECTED_MODE
+	;
+	; The block was allocated as a writable data block so the code could
+	; be copied in. Make it a code block now. (Keep the carry clear: the
+	; shr above cleared it, and GPMIConvertToCodeBlockFar returns carry
+	; clear unless DPMI refuses, which leaves a data block that still
+	; holds the right bytes.)
+	;
+	push	bx
+	mov	bx, es
+	call	GPMIConvertToCodeBlockFar
+	pop	bx
+	clc
+endif
 	mov	cx, es
 					;Carry should be cleared by "shr" 
 					; above...

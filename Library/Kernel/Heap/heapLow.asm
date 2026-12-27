@@ -543,15 +543,16 @@ alloc:
 	call	AllocHandleAndBytes	;allocate a handle and bytes for it
 	jc	error			;if error then don't try to lock it
 ifdef PROTECTED_MODE
-	test	ch, mask HAF_CODE	;Code block?
-	jz	alloc2		; branch if not
-	push	bx
-	mov	bx,ds:[bx][HM_addr]
-	call	GPMIConvertToCodeBlock
-	mov_tr	ax, bx			;ax = segment
-	pop	bx
-	mov	ds:[bx][HM_addr], ax
-alloc2:
+	;
+	; A present block allocated with HAF_CODE stays a writable data
+	; block here. Every caller fills it first (the geode loader reads the
+	; resource and writes its relocations, CopyPenResource copies code
+	; into it) and then makes it a code block with
+	; GPMIConvertToCodeBlock(Far). Converting it here made those writes
+	; go through an execute/read selector: a protection fault (GPMI-02)
+	; on a real CPU and in 86Box. QEMU does not check segment rights on
+	; ordinary memory writes, which is why it never showed there.
+	;
 endif ; PROTECTED_MODE
 	mov	ax,ds:[bx][HM_addr]
 	test	ch,mask HAF_LOCK	;check for lock also

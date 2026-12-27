@@ -415,40 +415,33 @@ CoProcessorChips nptr \
 	offset	intel80X87,		; 80387		
 	offset	intel80X87		; 80487		
 
-if FULL_EXECUTE_IN_PLACE
-idata	segment
-endif
-
-NDP_STATUS	dw	-1
-
-if FULL_EXECUTE_IN_PLACE
-idata	ends
-endif
-
+;
+; The FPU status and control words are stored in a stack local. They used to
+; go into a variable in this code segment, which is a protection fault in the
+; protected-mode build (the segment is a real execute/read code selector and
+; a real CPU refuses the write; QEMU does not check it).
+;
 DetectCoProcessor	proc	near
 	uses	ds
+ndpStatus	local	word
 	.enter
+	mov	ss:[ndpStatus], -1
 	call	SYSGETCONFIG		; dl <- gets processor type
 	mov	dh, dl
 	clr	dl			; clear return value
 	fninit
-NOFXIP<	segmov	ds, cs							>
-FXIP<	push	bx							>
-FXIP<	mov	bx, handle dgroup					>
-FXIP<	call	MemDerefDS		; ds = dgroup			>
-FXIP<	pop	bx							>
-	fnstsw	{word}ds:[NDP_STATUS]
+	fnstsw	ss:[ndpStatus]
 
 	; if we can't write the status word, no processor
-	tst	{byte}ds:[NDP_STATUS]
+	tst	{byte}ss:[ndpStatus]
 	jnz	done			; noCoprocessor
 	
 	; next, we check to see if a valid control word can be written
 	; if not, no CoProcessor is present. Don't use WAIT forms!!!
 
-	fnstcw	{word}ds:[NDP_STATUS]
-	and	{word}ds:[NDP_STATUS], 103fh
-	cmp	{word}ds:[NDP_STATUS], 3fh	; correct value
+	fnstcw	ss:[ndpStatus]
+	and	ss:[ndpStatus], 103fh
+	cmp	ss:[ndpStatus], 3fh	; correct value
 	jne	done			; noCoprocessor
 	; assume coprocessor matches the cpu, only case it doesn't is
 	; 386 and 287, if CPU is 386 check for this pair
@@ -479,8 +472,8 @@ cont:
 	fld	st			; duplicate +inf
 	fchs				; change the sign
 	fcompp				; compare and discard
-	fstsw	ds:[NDP_STATUS]
-	mov	ax, ds:[NDP_STATUS]
+	fstsw	ss:[ndpStatus]
+	mov	ax, ss:[ndpStatus]
 	sahf
 	jne	done			; if not equal, 387
 	dec	dl			; otherwise 287

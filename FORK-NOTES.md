@@ -494,3 +494,37 @@ drivers, mslf and tif are missing from the disc; the splash-screen text is garbl
 Test rig notes: the test disk is `pcgeos-work/pm/dos4pm2.raw` (installed tree `C:\PMV2`), the disc is
 `pcgeos-out/pcgeos-ensemble-pm-v3.iso`; qemu scripts are `pcgeos-work/pm/rig.py`.
 
+## Protected mode reaches the desktop on 86Box (2026-12-26)
+
+The 86Box GPMI-02 was not a bad disk read. QEMU's TCG does not check segment
+rights on ordinary data accesses, so writes through code selectors and reads
+through a null selector pass there and fault on 86Box (and on a real CPU).
+Fixed, in the order they showed up:
+
+1. Kernel `MemAllocLow` (Heap/heapLow.asm): the present-block path turned a
+   HAF_CODE block into an execute/read code selector at allocation time, before
+   the geode loader had read the resource or written its relocations, so
+   `DoRelocation` faulted on the first fixed code resource (the FS drivers).
+   The conversion now only happens after the block is filled (geodesLoad
+   already did that; `CopyPenResource` in IM/imPen.asm now converts after its
+   copy).
+2. Kernel `ObjInstantiate` (Object/objectClass.asm) read ds:[0] to guess
+   whether DS was a handle before checking DS for zero: a null-selector read.
+   DS is now tested first; the zero flag is still cleared for the null case so
+   the exit path treats it as a segment.
+3. Math library `DetectCoProcessor` and the Intel 80x87 coprocessor libraries
+   (Library/CoProcessor/IntCommon) stored the FPU status word into a variable
+   in their own code segment. Now a stack local (all builds).
+
+With those, the PM build boots to the desktop on 86Box (DOS4-ATA machine
+config, DOS 4, HIMEM + DSKCACHE + CDFS, FILES=100) and still does in qemu.
+
+Testing aid: pcgeos-work/pm/run86.py runs a throwaway copy of the test disk in
+86Box unattended (log out through LPT1 to 86Box's text printer, screenshots of
+the 86Box window only). tools/cswrite_scan.py lists writes through a register
+loaded from CS (heuristic; most hits are false positives).
+
+Not checked yet on 86Box: networking/WebMagick, Preferences, mouse use, exit
+to DOS. Upstream's Template/net.ini ships screenBlankerTimeout = 1 (the
+"bouncing logo" after a minute).
+
